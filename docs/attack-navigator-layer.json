@@ -1,0 +1,298 @@
+{
+  "name": "detection-as-code coverage",
+  "versions": {
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques covered by at least one detection rule; the score is the number of rules.",
+  "sorting": 3,
+  "techniques": [
+    {
+      "techniqueID": "T1021.004",
+      "score": 1,
+      "comment": "NODE-SSH-003 NodeSshKeyRefusedBySource",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1041",
+      "score": 1,
+      "comment": "NET-HBL-004 EgressFromRestrictedNamespace",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 2,
+      "comment": "NET-HBL-001 PodConnectionsDeniedByPolicy; NET-HBL-002 PodNetworkScan",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 1,
+      "comment": "NODE-AUD-005 NodeCronModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1055.008",
+      "score": 1,
+      "comment": "TET-RT-003 ContainerPtrace",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059",
+      "score": 1,
+      "comment": "TET-RT-010 HostExecFromTempDirectory",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 3,
+      "comment": "NODE-AUD-010 NodeSessionReverseShell; TET-RT-005 ContainerReverseShellCommand; TET-RT-006 HostReverseShellCommand",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1071.004",
+      "score": 2,
+      "comment": "NET-HBL-003 PodDirectExternalDns; NET-HBL-005 DnsTunnelLikeQueries",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 3,
+      "comment": "APP-AUTH-002 AppPermissionDenied; BAO-AUD-001 OpenBaoRootTokenUsed; BAO-AUD-005 OpenBaoAdminLogin",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1083",
+      "score": 1,
+      "comment": "BAO-AUD-007 OpenBaoAccessDeniedBurst",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 4,
+      "comment": "BAO-AUD-002 OpenBaoPolicyChangedOutsideConfigJob; BAO-AUD-009 OpenBaoTokenCreated; K8S-AUD-002 K8sRbacChangedByUser; K8S-AUD-003 K8sClusterAdminBinding",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 1,
+      "comment": "NODE-AUD-004 NodeSshAccessModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110",
+      "score": 4,
+      "comment": "APP-AUTH-001 AppTokenGuessing; BAO-AUD-006 OpenBaoLoginRefusedBurst; DB-PG-001 PostgresAuthenticationFailed; NODE-SSH-002 NodeSshAuthFailureBurst",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1133",
+      "score": 1,
+      "comment": "NODE-SSH-001 NodeSshLoginOutsideTailnet",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 1,
+      "comment": "NODE-AUD-002 NodeAccountFileModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 1,
+      "comment": "WEB-NGX-002 WebAttackPatternInUri",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1489",
+      "score": 1,
+      "comment": "BAO-AUD-011 OpenBaoSealedOrPeerRemoved",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1496",
+      "score": 2,
+      "comment": "TET-RT-004 ContainerCryptominerProcess; TET-RT-007 HostCryptominerProcess",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.002",
+      "score": 1,
+      "comment": "NODE-AUD-006 NodeSystemdUnitModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.006",
+      "score": 2,
+      "comment": "NODE-AUD-008 NodeKernelModuleLoadedInSession; TET-RT-002 ContainerKernelModuleLoad",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 2,
+      "comment": "NODE-AUD-003 NodeSudoersModified; NODE-SUDO-001 NodeSudoCommand",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1550.001",
+      "score": 1,
+      "comment": "K8S-AUD-006 K8sServiceAccountInteractiveClient",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.004",
+      "score": 1,
+      "comment": "NODE-AUD-009 NodeClusterCredentialsReadInSession",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1554",
+      "score": 1,
+      "comment": "TET-RT-001 ContainerSensitivePathWrite",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1555.006",
+      "score": 2,
+      "comment": "BAO-AUD-008 OpenBaoSecretReadOutsideSync; BAO-AUD-010 OpenBaoStorageExport",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1556",
+      "score": 1,
+      "comment": "BAO-AUD-003 OpenBaoAuthMethodChanged",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562",
+      "score": 1,
+      "comment": "BAO-AUD-004 OpenBaoAuditDeviceChange",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.001",
+      "score": 1,
+      "comment": "K8S-AUD-007 K8sSecurityToolingTampered",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.012",
+      "score": 1,
+      "comment": "NODE-AUD-001 NodeAuditConfigModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1574.006",
+      "score": 1,
+      "comment": "NODE-AUD-007 NodeLdPreloadModified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1595.002",
+      "score": 1,
+      "comment": "WEB-NGX-001 WebScannerUserAgent",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1595.003",
+      "score": 1,
+      "comment": "WEB-NGX-003 WebClientErrorBurst",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1609",
+      "score": 2,
+      "comment": "K8S-AUD-001 K8sExecIntoPod; K8S-AUD-005 K8sExecByServiceAccount",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1610",
+      "score": 1,
+      "comment": "K8S-AUD-004 K8sRiskyPodCreated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1611",
+      "score": 1,
+      "comment": "TET-RT-008 HostExecFromContainerFilesystem",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1620",
+      "score": 1,
+      "comment": "TET-RT-009 HostExecFromMemory",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1055",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1071",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1550",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1552",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1574",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595",
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffffff",
+      "#66b1ff"
+    ],
+    "minValue": 0,
+    "maxValue": 4
+  },
+  "legendItems": [
+    {
+      "label": "covered by a rule",
+      "color": "#66b1ff"
+    }
+  ],
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

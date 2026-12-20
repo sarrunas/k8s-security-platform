@@ -1,0 +1,61 @@
+# Excerpt of the shared CI template for Python services: the two release jobs.
+# The full template also has lint, test, sast, secrets, dependencies, package, assemble and the findings upload.
+
+image-scan:
+  stage: release
+  extends: .publish
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [""]
+  needs:
+    - job: assemble
+      artifacts: true
+  variables:
+    TRIVY_USERNAME: $CI_REGISTRY_USER
+    TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
+  script:
+    - trivy image --format cyclonedx --output sbom.cdx.json "$IMAGE_REF"
+    - trivy image --format json --output trivy-image.json "$IMAGE_REF"
+    # Exceptions apply to the gate only, never to the report above.
+    - if [ -f .trivyignore.yaml ]; then export TRIVY_IGNOREFILE=.trivyignore.yaml; fi
+    - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE_REF"
+  artifacts:
+    when: always
+    paths: [sbom.cdx.json, trivy-image.json]
+    expire_in: 90 days
+
+sign:
+  stage: release
+  extends: .publish
+  image: alpine:3
+  # An image that failed the scan is not signed, and what is not signed is
+  # not admitted to the cluster.
+  needs:
+    - job: assemble
+      artifacts: true
+    - job: image-scan
+      artifacts: true
+  interruptible: false
+  rules:
+    # COSIGN_PRIVATE_KEY_B64 is the encrypted key file, base64 on one line so
+    # that it can be a masked variable; COSIGN_PASSWORD decrypts it. Both are
+    # protected: they exist only in pipelines of protected branches.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $COSIGN_PRIVATE_KEY_B64
+  script:
+    - test -s cosign.pub || { echo 'sign failed reason="cosign.pub is not in the repository"'; exit 1; }
+    - wget -q -O /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64"
+    - echo "${COSIGN_SHA256}  /usr/local/bin/cosign" | sha256sum -c -
+    - chmod +x /usr/local/bin/cosign
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | cosign login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+    # The project is private: the signing configuration names no transparency
+    # log, so nothing about it is written to a public one.
+    # The key exists as a file only in memory and only for these two commands.
+    - (umask 077; printf '%s' "$COSIGN_PRIVATE_KEY_B64" | base64 -d > /dev/shm/cosign.key)
+    - cosign sign --yes --key /dev/shm/cosign.key --signing-config ci/cosign-signing-config.json "$IMAGE_REF"
+    - cosign attest --yes --key /dev/shm/cosign.key --signing-config ci/cosign-signing-config.json --type cyclonedx --predicate sbom.cdx.json "$IMAGE_REF"
+    - rm -f /dev/shm/cosign.key
+    - cosign verify --key cosign.pub --insecure-ignore-tlog=true "$IMAGE_REF" > /dev/null
+    - cosign verify-attestation --key cosign.pub --insecure-ignore-tlog=true --type cyclonedx "$IMAGE_REF" > /dev/null
+    - echo "sign ok image=$IMAGE_REF"
+
+# --- report -------------------------------------------------------------------

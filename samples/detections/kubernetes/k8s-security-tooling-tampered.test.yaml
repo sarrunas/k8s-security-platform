@@ -1,0 +1,295 @@
+rule: K8sSecurityToolingTampered
+cases:
+- name: administrator deleting a tracing policy fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: kubernetes-admin
+    actor_type: user
+    resource: tracingpolicies
+    object_name: container-egress-connect
+    code: '200'
+    message: kubernetes-admin delete tracingpolicies -> 200
+  expect:
+  - labels:
+      actor: kubernetes-admin
+      verb: delete
+      resource: tracingpolicies
+      object_name: container-egress-connect
+- name: direct patch of a detection rule fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: kubernetes-admin
+    actor_type: user
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-container-reverse-shell
+    code: '200'
+    message: kubernetes-admin patch vmrules -> 200
+  expect:
+  - labels:
+      verb: patch
+      resource: vmrules
+      namespace: monitoring
+      object_name: det-container-reverse-shell
+- name: deleting the logging namespace fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:default:default
+    actor_type: serviceaccount
+    actor_ns: default
+    resource: namespaces
+    namespace: logging
+    object_name: logging
+    code: '200'
+    message: system:serviceaccount:default:default delete namespaces -> 200
+  expect:
+  - labels:
+      actor: system:serviceaccount:default:default
+      resource: namespaces
+      object_name: logging
+- name: restart of the log collector daemonset fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: kubernetes-admin
+    actor_type: user
+    resource: daemonsets
+    namespace: logging
+    object_name: logging-vector
+    code: '200'
+    message: kubernetes-admin patch daemonsets -> 200
+  expect:
+  - labels:
+      resource: daemonsets
+      object_name: logging-vector
+- name: GitOps controller sync stays silent
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: system:serviceaccount:argocd:argocd-application-controller
+    actor_type: serviceaccount
+    actor_ns: argocd
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-container-reverse-shell
+    code: '200'
+    message: system:serviceaccount:argocd:argocd-application-controller patch vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:argocd:argocd-application-controller
+    actor_type: serviceaccount
+    actor_ns: argocd
+    resource: tracingpolicies
+    object_name: container-egress-connect
+    code: '200'
+    message: system:serviceaccount:argocd:argocd-application-controller delete tracingpolicies -> 200
+  expect: []
+- name: operator and controller status updates stay silent
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: update
+    actor: system:serviceaccount:monitoring:monitoring-victoria-metrics-operator
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    subresource: status
+    namespace: monitoring
+    object_name: det-node-sudo-command
+    code: '200'
+    message: system:serviceaccount:monitoring:monitoring-victoria-metrics-operator update vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: system:serviceaccount:monitoring:monitoring-victoria-metrics-operator
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-node-sudo-command
+    code: '200'
+    message: system:serviceaccount:monitoring:monitoring-victoria-metrics-operator patch vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: update
+    actor: system:serviceaccount:kube-system:daemon-set-controller
+    actor_type: serviceaccount
+    actor_ns: kube-system
+    resource: daemonsets
+    subresource: status
+    namespace: logging
+    object_name: logging-vector
+    code: '200'
+    message: system:serviceaccount:kube-system:daemon-set-controller update daemonsets -> 200
+  expect: []
+- name: reads, denied attempts and unrelated objects stay silent
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: get
+    actor: kubernetes-admin
+    actor_type: user
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-node-sudo-command
+    code: '200'
+    message: kubernetes-admin get vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:default:default
+    actor_type: serviceaccount
+    actor_ns: default
+    resource: tracingpolicies
+    object_name: kernel-tamper
+    code: '403'
+    message: system:serviceaccount:default:default delete tracingpolicies -> 403
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: kubernetes-admin
+    actor_type: user
+    resource: daemonsets
+    namespace: kube-system
+    object_name: cilium
+    code: '200'
+    message: kubernetes-admin patch daemonsets -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: kubernetes-admin
+    actor_type: user
+    resource: namespaces
+    namespace: scratch
+    object_name: scratch
+    code: '200'
+    message: kubernetes-admin delete namespaces -> 200
+  expect: []
+- name: chart sync job rewriting the rules of the chart stays silent
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: system:serviceaccount:monitoring:vmks-sync-job
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: vmks-rule-general-rules
+    code: '200'
+    message: system:serviceaccount:monitoring:vmks-sync-job patch vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: update
+    actor: system:serviceaccount:monitoring:vmks-sync-job
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: vmks-rule-vmalert
+    code: '200'
+    message: system:serviceaccount:monitoring:vmks-sync-job update vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:monitoring:vmks-sync-job
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: vmks-rule-node-exporter
+    code: '200'
+    message: system:serviceaccount:monitoring:vmks-sync-job delete vmrules -> 200
+  expect: []
+- name: chart sync job touching a detection rule fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: system:serviceaccount:monitoring:vmks-sync-job
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-container-reverse-shell
+    code: '200'
+    message: system:serviceaccount:monitoring:vmks-sync-job patch vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:monitoring:vmks-sync-job
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: det-vmks-rule-lookalike
+    code: '200'
+    message: system:serviceaccount:monitoring:vmks-sync-job delete vmrules -> 200
+  expect:
+  - labels:
+      actor: system:serviceaccount:monitoring:vmks-sync-job
+      verb: patch
+      object_name: det-container-reverse-shell
+  - labels:
+      actor: system:serviceaccount:monitoring:vmks-sync-job
+      verb: delete
+      object_name: det-vmks-rule-lookalike
+- name: anyone else changing a rule of the chart fires
+  events:
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: patch
+    actor: kubernetes-admin
+    actor_type: user
+    resource: vmrules
+    namespace: monitoring
+    object_name: vmks-rule-general-rules
+    code: '200'
+    message: kubernetes-admin patch vmrules -> 200
+  - source: k8s-audit
+    node: k8s-cp-01
+    level: Metadata
+    verb: delete
+    actor: system:serviceaccount:monitoring:default
+    actor_type: serviceaccount
+    actor_ns: monitoring
+    resource: vmrules
+    namespace: monitoring
+    object_name: vmks-rule-vmalert
+    code: '200'
+    message: system:serviceaccount:monitoring:default delete vmrules -> 200
+  expect:
+  - labels:
+      actor: kubernetes-admin
+      object_name: vmks-rule-general-rules
+  - labels:
+      actor: system:serviceaccount:monitoring:default
+      object_name: vmks-rule-vmalert

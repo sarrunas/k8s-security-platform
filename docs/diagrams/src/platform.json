@@ -1,0 +1,465 @@
+{
+  "title": "Self-hosted Kubernetes security platform",
+  "subtitle": "Arrows run from where something starts to where it ends up.",
+  "source": "Drawn from the platform, detection and application repositories. December 2026.",
+  "tiers": [
+    {
+      "title": "Outside the cluster",
+      "zones": [
+        "people",
+        "scm",
+        "saas"
+      ]
+    },
+    {
+      "title": "Access and delivery",
+      "zones": [
+        "tailnet",
+        "gitops"
+      ]
+    },
+    {
+      "title": "Applications",
+      "zones": [
+        "hub",
+        "apps"
+      ]
+    },
+    {
+      "title": "Detection pipeline",
+      "zones": [
+        "monitoring"
+      ]
+    },
+    {
+      "title": "Nodes and control plane",
+      "zones": [
+        "nodes"
+      ]
+    },
+    {
+      "title": "Platform security services",
+      "zones": [
+        "secrets",
+        "vulns"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "people",
+      "title": "People"
+    },
+    {
+      "id": "scm",
+      "title": "Source control"
+    },
+    {
+      "id": "saas",
+      "title": "Outside services"
+    },
+    {
+      "id": "tailnet",
+      "title": "Access",
+      "note": "no public ingress",
+      "columns": 1
+    },
+    {
+      "id": "gitops",
+      "title": "Delivery",
+      "columns": 3
+    },
+    {
+      "id": "hub",
+      "title": "detection-hub",
+      "note": "namespace",
+      "columns": 3
+    },
+    {
+      "id": "apps",
+      "title": "Other workloads"
+    },
+    {
+      "id": "monitoring",
+      "title": "monitoring",
+      "note": "namespace",
+      "columns": 4
+    },
+    {
+      "id": "secrets",
+      "title": "Secrets and policy",
+      "columns": 3
+    },
+    {
+      "id": "vulns",
+      "title": "Vulnerability management",
+      "columns": 3
+    },
+    {
+      "id": "nodes",
+      "title": "Every node",
+      "note": "1 control plane, 3 workers",
+      "columns": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "operator",
+      "zone": "people",
+      "kind": "person",
+      "label": "Operator",
+      "sublabel": "browser on the tailnet"
+    },
+    {
+      "id": "gitlab",
+      "zone": "scm",
+      "kind": "external",
+      "label": "GitLab.com",
+      "sublabel": "primary, MR only",
+      "note": "Protected main branch. Pipelines must pass before a merge."
+    },
+    {
+      "id": "github",
+      "zone": "scm",
+      "kind": "external",
+      "label": "GitHub",
+      "sublabel": "read-only mirror"
+    },
+    {
+      "id": "anthropic",
+      "zone": "saas",
+      "kind": "model",
+      "label": "Anthropic API",
+      "sublabel": "alert triage"
+    },
+    {
+      "id": "telegram",
+      "zone": "saas",
+      "kind": "external",
+      "label": "Telegram",
+      "sublabel": "on-call notifications"
+    },
+    {
+      "id": "ts-proxy",
+      "zone": "tailnet",
+      "kind": "gateway",
+      "label": "Tailscale proxies",
+      "note": "Every user interface (Detection Hub, Grafana, DefectDojo) is reachable through the tailnet only. The proxy sets the identity header and removes one sent by a client.",
+      "sublabel": "admin and UI access"
+    },
+    {
+      "id": "tunnel",
+      "zone": "tailnet",
+      "kind": "gateway",
+      "label": "Cloudflare Tunnel",
+      "sublabel": "the only public entry",
+      "note": "Outbound tunnel. Nothing listens on a public address of the cluster."
+    },
+    {
+      "id": "argocd",
+      "zone": "gitops",
+      "kind": "service",
+      "label": "Argo CD",
+      "sublabel": "app of apps",
+      "note": "Deploys every workload in this diagram from Git."
+    },
+    {
+      "id": "runner",
+      "zone": "gitops",
+      "kind": "job",
+      "label": "GitLab Runner",
+      "sublabel": "CI jobs as pods"
+    },
+    {
+      "id": "renovate",
+      "zone": "gitops",
+      "kind": "job",
+      "label": "Renovate",
+      "sublabel": "dependency updates"
+    },
+    {
+      "id": "hub-web",
+      "zone": "hub",
+      "kind": "service",
+      "label": "Detection Hub",
+      "sublabel": "FastAPI, 2 replicas"
+    },
+    {
+      "id": "hub-db",
+      "zone": "hub",
+      "kind": "datastore",
+      "label": "hub-db",
+      "sublabel": "PostgreSQL"
+    },
+    {
+      "id": "hub-worker",
+      "zone": "hub",
+      "kind": "job",
+      "label": "Triage worker",
+      "note": "One run per burst of alerts. Closes an alert only on a benign verdict above the confidence threshold. Everything else is left to a person."
+    },
+    {
+      "id": "n8n",
+      "zone": "apps",
+      "kind": "service",
+      "label": "n8n",
+      "sublabel": "holds the bot credentials"
+    },
+    {
+      "id": "demo-app",
+      "zone": "apps",
+      "kind": "service",
+      "label": "demo-app",
+      "sublabel": "signed image"
+    },
+    {
+      "id": "vector",
+      "zone": "monitoring",
+      "kind": "job",
+      "label": "Vector",
+      "sublabel": "collector on every node"
+    },
+    {
+      "id": "vlogs",
+      "zone": "monitoring",
+      "kind": "datastore",
+      "label": "VictoriaLogs"
+    },
+    {
+      "id": "vmalert",
+      "zone": "monitoring",
+      "kind": "security",
+      "label": "vmalert",
+      "sublabel": "detection rules",
+      "note": "Rules come from the detection-as-code repository. A merge to main deploys them."
+    },
+    {
+      "id": "alertmanager",
+      "zone": "monitoring",
+      "kind": "service",
+      "label": "Alertmanager"
+    },
+    {
+      "id": "kyverno",
+      "zone": "secrets",
+      "kind": "security",
+      "label": "Kyverno",
+      "sublabel": "report-only policies"
+    },
+    {
+      "id": "openbao",
+      "zone": "secrets",
+      "kind": "security",
+      "label": "OpenBao",
+      "sublabel": "3 replicas"
+    },
+    {
+      "id": "eso",
+      "zone": "secrets",
+      "kind": "security",
+      "label": "External Secrets"
+    },
+    {
+      "id": "trivy",
+      "zone": "vulns",
+      "kind": "security",
+      "label": "Trivy Operator",
+      "sublabel": "running images"
+    },
+    {
+      "id": "defectdojo",
+      "zone": "vulns",
+      "kind": "datastore",
+      "label": "DefectDojo",
+      "sublabel": "findings"
+    },
+    {
+      "id": "vuls",
+      "zone": "vulns",
+      "kind": "job",
+      "label": "Vuls",
+      "sublabel": "daily node OS scan"
+    },
+    {
+      "id": "apiserver",
+      "zone": "nodes",
+      "kind": "service",
+      "label": "Kubernetes API",
+      "sublabel": "audit log"
+    },
+    {
+      "id": "tetragon",
+      "zone": "nodes",
+      "kind": "security",
+      "label": "Tetragon",
+      "sublabel": "process events"
+    },
+    {
+      "id": "cilium",
+      "zone": "nodes",
+      "kind": "security",
+      "label": "Cilium and Hubble",
+      "sublabel": "network policy, flows"
+    },
+    {
+      "id": "auditd",
+      "zone": "nodes",
+      "kind": "security",
+      "label": "auditd and Laurel",
+      "sublabel": "host audit as JSON"
+    },
+    {
+      "id": "journal",
+      "zone": "nodes",
+      "kind": "service",
+      "label": "systemd journal",
+      "sublabel": "sshd, sudo"
+    }
+  ],
+  "edges": [
+    {
+      "from": "operator",
+      "to": "ts-proxy",
+      "label": "HTTPS"
+    },
+    {
+      "from": "ts-proxy",
+      "to": "hub-web",
+      "label": "identity header"
+    },
+    {
+      "from": "gitlab",
+      "to": "github",
+      "kind": "control",
+      "label": "push mirror"
+    },
+    {
+      "from": "github",
+      "to": "argocd",
+      "kind": "control",
+      "label": "manifests"
+    },
+    {
+      "from": "gitlab",
+      "to": "runner",
+      "kind": "control",
+      "label": "pipeline jobs"
+    },
+    {
+      "from": "renovate",
+      "to": "gitlab",
+      "kind": "control",
+      "label": "update MRs"
+    },
+    {
+      "from": "apiserver",
+      "to": "vector",
+      "label": "audit log"
+    },
+    {
+      "from": "tetragon",
+      "to": "vector"
+    },
+    {
+      "from": "cilium",
+      "to": "vector"
+    },
+    {
+      "from": "auditd",
+      "to": "vector"
+    },
+    {
+      "from": "demo-app",
+      "to": "vector",
+      "label": "app logs"
+    },
+    {
+      "from": "vector",
+      "to": "vlogs",
+      "label": "one schema"
+    },
+    {
+      "from": "vlogs",
+      "to": "vmalert",
+      "label": "rule matches"
+    },
+    {
+      "from": "vmalert",
+      "to": "alertmanager",
+      "label": "alerts"
+    },
+    {
+      "from": "alertmanager",
+      "to": "hub-web",
+      "label": "webhook"
+    },
+    {
+      "from": "alertmanager",
+      "to": "n8n",
+      "label": "webhook"
+    },
+    {
+      "from": "n8n",
+      "to": "telegram",
+      "label": "message"
+    },
+    {
+      "from": "hub-web",
+      "to": "hub-db",
+      "label": "alerts, runs"
+    },
+    {
+      "from": "hub-worker",
+      "to": "hub-db",
+      "label": "claims runs"
+    },
+    {
+      "from": "hub-worker",
+      "to": "vlogs",
+      "label": "bounded queries",
+      "note": "At most 8 queries per run, 50 rows each, limited time window."
+    },
+    {
+      "from": "hub-worker",
+      "to": "anthropic",
+      "label": "redacted context",
+      "note": "Egress is allowed to this one host only."
+    },
+    {
+      "from": "openbao",
+      "to": "eso",
+      "kind": "secret"
+    },
+    {
+      "from": "eso",
+      "to": "hub-worker",
+      "kind": "secret",
+      "label": "API key"
+    },
+    {
+      "from": "apiserver",
+      "to": "kyverno",
+      "kind": "control",
+      "label": "admission review"
+    },
+    {
+      "from": "trivy",
+      "to": "defectdojo",
+      "label": "findings"
+    },
+    {
+      "from": "vuls",
+      "to": "defectdojo",
+      "label": "findings"
+    },
+    {
+      "from": "tunnel",
+      "to": "n8n",
+      "label": "webhooks"
+    },
+    {
+      "from": "journal",
+      "to": "vector"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Excerpt: what the triage worker may reach. Everything else in the namespace is denied by default.
+# The triage worker is the one pod of the platform that talks to a language
+# model. It may reach the database, the log store and the rule engine inside
+# the cluster, and one name outside it. Nothing reaches the worker: it has no
+# port, and the default deny above covers it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: triage-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: detection-hub-triage
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          # Names are looked up through the DNS proxy of Cilium, which is what
+          # lets the rule below be written with a name instead of addresses.
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: hub-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: vlsingle
+      toPorts:
+        - ports:
+            - port: "9428"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: vmalert
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: api.anthropic.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

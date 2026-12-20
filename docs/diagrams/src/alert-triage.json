@@ -1,0 +1,320 @@
+{
+  "title": "Life of an alert: from a log line to a decision",
+  "subtitle": "Arrows run from where something starts to where it ends up. The model gives a verdict. Code decides.",
+  "source": "Drawn from the log pipeline, the detection repository and the Detection Hub. December 2026.",
+  "tiers": [
+    {
+      "title": "Telemetry and rules",
+      "zones": [
+        "sources",
+        "rules"
+      ]
+    },
+    {
+      "title": "Detection pipeline",
+      "zones": [
+        "pipeline"
+      ]
+    },
+    {
+      "title": "Triage",
+      "zones": [
+        "hub",
+        "relay"
+      ]
+    },
+    {
+      "title": "Outside the cluster",
+      "zones": [
+        "people",
+        "model",
+        "oncall"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "sources",
+      "title": "Six log sources",
+      "note": "normalized into one schema",
+      "columns": 3
+    },
+    {
+      "id": "rules",
+      "title": "Detection as code",
+      "columns": 1
+    },
+    {
+      "id": "pipeline",
+      "title": "monitoring",
+      "note": "namespace",
+      "columns": 4
+    },
+    {
+      "id": "hub",
+      "title": "detection-hub",
+      "note": "namespace",
+      "columns": 3
+    },
+    {
+      "id": "relay",
+      "title": "Notification relay"
+    },
+    {
+      "id": "model",
+      "title": "Model API"
+    },
+    {
+      "id": "people",
+      "title": "People"
+    },
+    {
+      "id": "oncall",
+      "title": "On-call channel"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "audit",
+      "zone": "sources",
+      "kind": "service",
+      "label": "Kubernetes API audit"
+    },
+    {
+      "id": "tetragon",
+      "zone": "sources",
+      "kind": "security",
+      "label": "Tetragon",
+      "sublabel": "eBPF process, file, kernel"
+    },
+    {
+      "id": "hubble",
+      "zone": "sources",
+      "kind": "security",
+      "label": "Cilium Hubble",
+      "sublabel": "flows, drops, DNS"
+    },
+    {
+      "id": "auditd",
+      "zone": "sources",
+      "kind": "security",
+      "label": "auditd and Laurel",
+      "sublabel": "host audit as JSON"
+    },
+    {
+      "id": "journal",
+      "zone": "sources",
+      "kind": "service",
+      "label": "systemd journal",
+      "sublabel": "sshd, sudo"
+    },
+    {
+      "id": "stdout",
+      "zone": "sources",
+      "kind": "service",
+      "label": "Container logs",
+      "sublabel": "apps, PostgreSQL, OpenBao",
+      "note": "Reverse proxy access logs, security events the services write themselves, the PostgreSQL log and the OpenBao audit log."
+    },
+    {
+      "id": "repo",
+      "zone": "rules",
+      "kind": "external",
+      "label": "Rule repository",
+      "sublabel": "53 rules, 199 fixture cases"
+    },
+    {
+      "id": "replay",
+      "zone": "rules",
+      "kind": "job",
+      "label": "Lint and replay in CI",
+      "note": "Every rule runs against a real VictoriaLogs with its fixtures: at least one case that fires and one that stays silent. Then vmalert itself loads all groups."
+    },
+    {
+      "id": "argocd",
+      "zone": "rules",
+      "kind": "service",
+      "label": "Argo CD",
+      "sublabel": "merge to main deploys"
+    },
+    {
+      "id": "vector",
+      "zone": "pipeline",
+      "kind": "job",
+      "label": "Vector",
+      "sublabel": "tested transforms"
+    },
+    {
+      "id": "vlogs",
+      "zone": "pipeline",
+      "kind": "datastore",
+      "label": "VictoriaLogs"
+    },
+    {
+      "id": "vmalert",
+      "zone": "pipeline",
+      "kind": "security",
+      "label": "vmalert",
+      "sublabel": "LogsQL rules, ATT&CK labels"
+    },
+    {
+      "id": "alertmanager",
+      "zone": "pipeline",
+      "kind": "service",
+      "label": "Alertmanager",
+      "sublabel": "security route"
+    },
+    {
+      "id": "hub-web",
+      "zone": "hub",
+      "kind": "service",
+      "label": "Detection Hub",
+      "sublabel": "intake and pages",
+      "note": "Stores one row per firing episode. Has no API key and no access to the log store."
+    },
+    {
+      "id": "hub-db",
+      "zone": "hub",
+      "kind": "datastore",
+      "label": "PostgreSQL",
+      "sublabel": "alerts, runs, evidence"
+    },
+    {
+      "id": "worker",
+      "zone": "hub",
+      "kind": "job",
+      "label": "Triage worker",
+      "sublabel": "one run per burst",
+      "note": "Closes alerts only when the verdict is benign, the confidence is above the threshold and no alert of the burst is above the severity limit. That rule is code. Every failure escalates to a person."
+    },
+    {
+      "id": "n8n",
+      "zone": "relay",
+      "kind": "service",
+      "label": "n8n",
+      "sublabel": "holds the bot credentials"
+    },
+    {
+      "id": "anthropic",
+      "zone": "model",
+      "kind": "model",
+      "label": "Anthropic API",
+      "sublabel": "two tools: query, verdict"
+    },
+    {
+      "id": "analyst",
+      "zone": "people",
+      "kind": "person",
+      "label": "Analyst",
+      "sublabel": "over the tailnet"
+    },
+    {
+      "id": "telegram",
+      "zone": "oncall",
+      "kind": "external",
+      "label": "Telegram",
+      "sublabel": "security alerts"
+    }
+  ],
+  "edges": [
+    {
+      "from": "audit",
+      "to": "vector"
+    },
+    {
+      "from": "tetragon",
+      "to": "vector"
+    },
+    {
+      "from": "hubble",
+      "to": "vector"
+    },
+    {
+      "from": "auditd",
+      "to": "vector"
+    },
+    {
+      "from": "journal",
+      "to": "vector"
+    },
+    {
+      "from": "stdout",
+      "to": "vector"
+    },
+    {
+      "from": "repo",
+      "to": "replay",
+      "kind": "control",
+      "label": "merge request"
+    },
+    {
+      "from": "replay",
+      "to": "argocd",
+      "kind": "control",
+      "label": "main"
+    },
+    {
+      "from": "argocd",
+      "to": "vmalert",
+      "kind": "control",
+      "label": "rules"
+    },
+    {
+      "from": "vector",
+      "to": "vlogs",
+      "label": "one schema"
+    },
+    {
+      "from": "vlogs",
+      "to": "vmalert",
+      "label": "rule matches"
+    },
+    {
+      "from": "vmalert",
+      "to": "alertmanager",
+      "label": "alerts"
+    },
+    {
+      "from": "alertmanager",
+      "to": "hub-web",
+      "label": "webhook"
+    },
+    {
+      "from": "alertmanager",
+      "to": "n8n",
+      "label": "webhook"
+    },
+    {
+      "from": "n8n",
+      "to": "telegram",
+      "label": "message"
+    },
+    {
+      "from": "hub-web",
+      "to": "hub-db",
+      "label": "alerts"
+    },
+    {
+      "from": "worker",
+      "to": "hub-db",
+      "label": "runs, verdicts"
+    },
+    {
+      "from": "worker",
+      "to": "vlogs",
+      "label": "bounded log queries",
+      "note": "At most 8 queries per run, 50 rows each, 24 hours before and 1 hour after the alert."
+    },
+    {
+      "from": "worker",
+      "to": "anthropic",
+      "label": "redacted context",
+      "note": "Credentials are removed before anything leaves. Egress of the worker is allowed to this one host."
+    },
+    {
+      "from": "analyst",
+      "to": "hub-web",
+      "label": "review, close, reopen"
+    }
+  ]
+}

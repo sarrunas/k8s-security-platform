@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: det-k8s-security-tooling-tampered
+  labels:
+    app.kubernetes.io/part-of: detections
+spec:
+  groups:
+  - name: detections.k8s-security-tooling-tampered
+    type: vlogs
+    interval: 1m
+    rules:
+    - alert: K8sSecurityToolingTampered
+      expr: |-
+        {source="k8s-audit"} verb:in("delete","deletecollection","patch","update") subresource:"" code:<400 !actor:="system:serviceaccount:argocd:argocd-application-controller" !actor:~"^system:serviceaccount:monitoring:.*operator" !(actor:="system:serviceaccount:monitoring:vmks-sync-job" resource:="vmrules" object_name:~"^vmks-rule-") ((resource:="namespaces" object_name:in("monitoring","logging") verb:in("delete","deletecollection")) or resource:in("tracingpolicies","tracingpoliciesnamespaced") or (namespace:="monitoring" resource:in("vmrules","vmalerts","vmalertmanagers","vmalertmanagerconfigs","vlsingles")) or (resource:="daemonsets" object_name:in("logging-vector","tetragon"))) | stats by (actor, verb, resource, namespace, object_name) count() as hits | filter hits:>0
+      keep_firing_for: 15m
+      labels:
+        severity: critical
+        category: security
+        tactic: defense-evasion
+        mitre: T1562.001
+        rule_id: K8S-AUD-007
+      annotations:
+        summary: '{{ $labels.actor }} {{ $labels.verb }} {{ $labels.resource }} {{ $labels.namespace }}/{{ $labels.object_name }}'
+        description: A detection rule, tracing policy, log collector or alerting component was changed or deleted outside the GitOps controller. These objects are only supposed to change through a merge request, so a direct change is either an emergency fix or an attempt to blind the monitoring. The job of the monitoring chart that rewrites the chart's own alerting rules (vmks-rule-) after every upgrade is left out, for those rules only.

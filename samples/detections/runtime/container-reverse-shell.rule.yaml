@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: det-container-reverse-shell
+  labels:
+    app.kubernetes.io/part-of: detections
+spec:
+  groups:
+  - name: detections.container-reverse-shell
+    type: vlogs
+    interval: 1m
+    rules:
+    - alert: ContainerReverseShellCommand
+      expr: |-
+        {source="tetragon"} event_type:="process_exec" pod:* (args:~"(/dev/(tcp|udp)/|\\bbash\\s+-i\\b|import socket.*(subprocess|pty)|mkfifo\\b.*\\b(nc|ncat|sh|bash)\\b)" or binary:~"/(nc|ncat|netcat|nc\\.traditional|nc\\.openbsd|socat)$" args:~"(\\s|^)-[a-zA-Z]*[ec]\\b|exec:|system:") | stats by (namespace, pod, container, binary, args) count() as hits | filter hits:>0
+      keep_firing_for: 10m
+      labels:
+        severity: critical
+        category: security
+        tactic: execution
+        mitre: T1059.004
+        rule_id: TET-RT-005
+      annotations:
+        summary: 'Reverse shell pattern in {{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.binary }} {{ $labels.args }}'
+        description: A process started in a pod with arguments typical for a reverse or bind shell (/dev/tcp redirection, interactive bash, nc -e, socat exec, socket+pty one-liners).

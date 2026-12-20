@@ -1,0 +1,260 @@
+{
+  "title": "From a merge request to a signed image running in the cluster",
+  "subtitle": "Arrows run from where something starts to where it ends up. Dashed lines are control, solid lines are artifacts.",
+  "source": "Drawn from the CI template of the demo application and the platform repository. December 2026.",
+  "tiers": [
+    {
+      "title": "Source",
+      "zones": [
+        "dev",
+        "gitlab",
+        "mirror"
+      ]
+    },
+    {
+      "title": "Pipeline on the in-cluster runner",
+      "zones": [
+        "ci"
+      ]
+    },
+    {
+      "title": "Artifacts",
+      "zones": [
+        "out"
+      ]
+    },
+    {
+      "title": "Cluster",
+      "zones": [
+        "deploy",
+        "run"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "dev",
+      "title": "People and bots",
+      "columns": 1
+    },
+    {
+      "id": "gitlab",
+      "title": "GitLab.com",
+      "note": "protected main, MR only",
+      "columns": 2
+    },
+    {
+      "id": "mirror",
+      "title": "GitHub"
+    },
+    {
+      "id": "ci",
+      "title": "CI job pods",
+      "note": "no service account token, no privilege",
+      "columns": 5
+    },
+    {
+      "id": "out",
+      "title": "Outputs",
+      "columns": 2
+    },
+    {
+      "id": "deploy",
+      "title": "Delivery and policy",
+      "columns": 2
+    },
+    {
+      "id": "run",
+      "title": "Application namespace"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "author",
+      "zone": "dev",
+      "kind": "person",
+      "label": "Author"
+    },
+    {
+      "id": "renovate",
+      "zone": "dev",
+      "kind": "job",
+      "label": "Renovate",
+      "sublabel": "dependency updates"
+    },
+    {
+      "id": "app-repo",
+      "zone": "gitlab",
+      "kind": "external",
+      "label": "Application repository",
+      "note": "Uses a shared CI template. The project sets only the base image."
+    },
+    {
+      "id": "platform-repo",
+      "zone": "gitlab",
+      "kind": "external",
+      "label": "Platform repository",
+      "note": "Its own pipeline blocks on gitleaks, Semgrep, Trivy config, shellcheck, and tests of the log pipeline, the admission policies and the secret store configuration."
+    },
+    {
+      "id": "github",
+      "zone": "mirror",
+      "kind": "external",
+      "label": "Read-only mirror"
+    },
+    {
+      "id": "verify",
+      "zone": "ci",
+      "kind": "security",
+      "label": "Tests, SAST, secrets, dependency scan",
+      "note": "ruff and pytest (unit, integration against PostgreSQL), Semgrep, gitleaks over the history, and a dependency scan. HIGH or CRITICAL with a fix fails the pipeline."
+    },
+    {
+      "id": "build",
+      "zone": "ci",
+      "kind": "job",
+      "label": "Package and assemble",
+      "note": "The image is assembled from a pinned base and one layer, without a privileged builder or a Docker daemon. Dependencies install from hashes."
+    },
+    {
+      "id": "imgscan",
+      "zone": "ci",
+      "kind": "security",
+      "label": "Image scan and SBOM"
+    },
+    {
+      "id": "sign",
+      "zone": "ci",
+      "kind": "security",
+      "label": "cosign sign",
+      "sublabel": "only a scanned image",
+      "note": "Signs the digest. The key is a masked, protected CI variable and never leaves the protected branch."
+    },
+    {
+      "id": "upload",
+      "zone": "ci",
+      "kind": "job",
+      "label": "Findings upload",
+      "sublabel": "also when a gate failed"
+    },
+    {
+      "id": "registry",
+      "zone": "out",
+      "kind": "datastore",
+      "label": "Container registry",
+      "sublabel": "image by digest, signature"
+    },
+    {
+      "id": "dojo",
+      "zone": "out",
+      "kind": "datastore",
+      "label": "DefectDojo",
+      "sublabel": "deduplicated findings"
+    },
+    {
+      "id": "argocd",
+      "zone": "deploy",
+      "kind": "service",
+      "label": "Argo CD",
+      "sublabel": "self-heal, prune"
+    },
+    {
+      "id": "kyverno",
+      "zone": "deploy",
+      "kind": "security",
+      "label": "Kyverno",
+      "sublabel": "8 policies, report-only"
+    },
+    {
+      "id": "pod",
+      "zone": "run",
+      "kind": "service",
+      "label": "Application pods",
+      "sublabel": "default-deny network policy"
+    }
+  ],
+  "edges": [
+    {
+      "from": "author",
+      "to": "app-repo",
+      "label": "merge request"
+    },
+    {
+      "from": "renovate",
+      "to": "platform-repo",
+      "kind": "control",
+      "label": "update MRs"
+    },
+    {
+      "from": "app-repo",
+      "to": "verify",
+      "kind": "control",
+      "label": "pipeline"
+    },
+    {
+      "from": "verify",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "imgscan"
+    },
+    {
+      "from": "imgscan",
+      "to": "sign"
+    },
+    {
+      "from": "sign",
+      "to": "upload"
+    },
+    {
+      "from": "build",
+      "to": "registry",
+      "label": "image"
+    },
+    {
+      "from": "sign",
+      "to": "registry",
+      "label": "signature"
+    },
+    {
+      "from": "upload",
+      "to": "dojo",
+      "label": "scan reports"
+    },
+    {
+      "from": "author",
+      "to": "platform-repo",
+      "label": "MR with the new digest"
+    },
+    {
+      "from": "platform-repo",
+      "to": "github",
+      "kind": "control",
+      "label": "push mirror"
+    },
+    {
+      "from": "github",
+      "to": "argocd",
+      "kind": "control",
+      "label": "manifests"
+    },
+    {
+      "from": "argocd",
+      "to": "pod",
+      "kind": "control",
+      "label": "deploys"
+    },
+    {
+      "from": "registry",
+      "to": "pod",
+      "label": "pull by digest"
+    },
+    {
+      "from": "kyverno",
+      "to": "pod",
+      "kind": "control",
+      "label": "audits"
+    }
+  ]
+}

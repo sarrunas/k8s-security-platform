@@ -1,0 +1,43 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: container-file-write
+  annotations:
+    description: "Writes to system configuration and binary directories from processes outside the host PID namespace"
+spec:
+  kprobes:
+    - call: security_file_permission
+      message: "write to sensitive path in container"
+      syscall: false
+      args:
+        - index: 0
+          type: file
+        - index: 1
+          type: int
+      selectors:
+        - matchNamespaces:
+            - namespace: Pid
+              operator: NotIn
+              values:
+                - host_ns
+          matchArgs:
+            - index: 0
+              operator: Prefix
+              values:
+                - /etc/
+                - /usr/bin/
+                - /usr/sbin/
+                - /usr/local/bin/
+                - /usr/local/sbin/
+                - /bin/
+                - /sbin/
+                - /root/.ssh/
+                - /var/spool/cron/
+            - index: 1
+              operator: Equal
+              values:
+                - "2"
+          matchActions:
+            - action: Post
+              rateLimit: 5m
+              rateLimitScope: process

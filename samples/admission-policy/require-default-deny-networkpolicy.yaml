@@ -1,0 +1,46 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-default-deny-networkpolicy
+  annotations:
+    policies.kyverno.io/title: Namespaces deny incoming traffic by default
+    policies.kyverno.io/category: Network
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Namespace,NetworkPolicy
+    policies.kyverno.io/description: >-
+      Without a default-deny policy every pod in the cluster can reach every
+      pod in the namespace. Each namespace has a NetworkPolicy that selects all
+      pods, covers ingress and allows nothing; what is allowed is then stated
+      by further policies. A namespace has no policies at the moment it is
+      created, so this policy only ever reports and is never set to Deny.
+spec:
+  validationActions: [Audit, Warn]
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-a-system-namespace
+      expression: >-
+        !(object.metadata.name in ["kube-system", "kube-public", "kube-node-lease", "default"])
+  variables:
+    - name: policies
+      expression: >-
+        resource.List("networking.k8s.io/v1", "networkpolicies", object.metadata.name)
+    - name: denyAll
+      expression: >-
+        dyn(variables.policies.items).filter(p,
+          p.spec.?podSelector.?matchLabels.orValue({}).size() == 0 &&
+          p.spec.?podSelector.?matchExpressions.orValue([]).size() == 0 &&
+          p.spec.?ingress.orValue([]).size() == 0 &&
+          "Ingress" in p.spec.?policyTypes.orValue(["Ingress"]))
+  validations:
+    - expression: variables.denyAll.size() > 0
+      messageExpression: >-
+        "Namespace " + object.metadata.name + " has no NetworkPolicy that denies all incoming traffic by default"
