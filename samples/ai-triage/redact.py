@@ -45,5 +45,47 @@ def redact(text: str) -> str:
     return text
 
 
+# Field names that say the value is a credential, whatever the value looks
+# like. A pattern cannot see this: by the time the name and the value stand
+# next to each other in one line, the text has already left this module.
+SECRET_NAME_ENDINGS = (
+    "password",
+    "passwd",
+    "secret",
+    "token",
+    "apikey",
+    "api_key",
+    "api-key",
+    "authkey",
+    "auth_key",
+    "auth-key",
+    "credential",
+    "credentials",
+)
+# The secret store writes tokens to its audit log as keyed digests. A digest
+# identifies a token without being one, and the analysis follows it from one
+# event to the next, so it stays.
+DIGEST = re.compile(r"hmac-sha256:[0-9a-f]{64}")
+
+
+def names_a_secret(name: str) -> bool:
+    return name.lower().endswith(SECRET_NAME_ENDINGS)
+
+
+def _redact_value(name: str, value: object) -> object:
+    if isinstance(value, str):
+        if value and names_a_secret(name) and not DIGEST.fullmatch(value):
+            return "[redacted]"
+        return redact(value)
+    if isinstance(value, dict):
+        return {str(key): _redact_value(str(key), item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_redact_value(name, item) for item in value]
+    return value
+
+
 def redact_fields(fields: dict[str, object]) -> dict[str, object]:
-    return {name: redact(value) if isinstance(value, str) else value for name, value in fields.items()}
+    """Redacts every string in the fields, at any depth: in a mapping inside a
+    mapping, in a list, in a list of mappings. Numbers, booleans and None are
+    passed on as they are. The argument is not changed."""
+    return {name: _redact_value(name, value) for name, value in fields.items()}

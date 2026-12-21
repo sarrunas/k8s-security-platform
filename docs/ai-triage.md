@@ -26,8 +26,8 @@ Most of the design is limits on the model: what it can reach, what it can change
 | The model closes something that matters | The model cannot close anything. It returns `benign`, `suspicious` or `malicious` with a confidence. Code closes alerts only when the verdict is `benign`, the confidence is at or above a threshold, and no alert of the burst is above a severity limit. Critical alerts are never closed automatically. [The function](../samples/ai-triage/verdict_and_decision.py) is a few lines long. |
 | Prompt injection through logs | Log content is written by whoever caused the event: a user agent, a command line, a path. The prompt says so, tool results are passed as data, and the answer is accepted only through a validated schema. The most a hostile log line can achieve is a wrong verdict, and the rule above bounds what a wrong verdict can do. |
 | The model changes something | It has no tool that changes anything. The query tool is read-only by construction: time range, row count and query count are enforced outside the query text and cannot be widened by it. |
-| Secrets leave the cluster | Alert fields and query results pass through [a redaction step](../samples/ai-triage/redact.py) before they are sent: tokens, keys, passwords in addresses and in assignments. The stored alert keeps the original. |
-| The API key leaks or is misused | Only the worker pod has it, from the secret store. The web process, which parses outside input and serves people, does not. [The worker's network policy](../samples/ai-triage/worker-egress-networkpolicy.yaml) allows the database, the log store, the rule engine and one outside host name. |
+| Secrets leave the cluster | Alert fields and query results pass through [a redaction step](../samples/ai-triage/redact.py) before they are sent: tokens, keys, passwords in addresses and in assignments, at any depth of a nested value, and any value under a field name that says it is a credential. The stored alert keeps the original. |
+| The API key leaks or is misused | Only the worker pod has it, from the secret store. The web process, which parses outside input and serves people, does not. [The worker's network policy](../samples/ai-triage/worker-egress-networkpolicy.yaml) allows the database, the log store, the rule engine and one outside host name, and answers DNS only for those names, so a lookup cannot carry data out. |
 | An alert storm becomes a bill | One run per burst, a cheaper model unless an alert is critical, a hard limit on queries and turns per run, and a daily run limit. |
 | The model or the API is down | Every failure ends as "escalated": the alerts stay open and a person looks. |
 | Nobody can tell why an alert was closed | Each run stores its queries, the stated purpose of each query, the row counts, the verdict, the evidence, the model, the tokens and the cost. Closing can be undone on the alert page. |
@@ -82,7 +82,7 @@ The numbers are small.
 - **Tuning the threshold.** The first `benign` verdicts arrived with confidence 0.85, under the threshold of 0.9
   set at the start, and were left open for a person. The threshold was then lowered to 0.85. It is one number in
   the configuration, and every run it affects can be read afterwards.
-- **Tests.** 139 automated tests of the hub run in the pipeline, among them the decision rule, the redaction
+- **Tests.** 166 automated tests of the hub run in the pipeline, among them the decision rule, the redaction
   and the bounds of the query tool. A further 19 need a real PostgreSQL or VictoriaLogs and are skipped there. Separately, an end-to-end run with a real PostgreSQL, a real VictoriaLogs and a stand-in for the
   model API: six alerts became one run, two queries, one verdict and six closed alerts, and nothing that was
   sent contained a credential.

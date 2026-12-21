@@ -59,7 +59,9 @@ How the template handles images:
   This keeps the CI namespace at the `baseline` Pod Security level.
 - Merge requests never publish. Only the protected branch pushes an image, and only a scanned image is signed.
 - The image is referred to by digest everywhere, from the moment it is pushed; the tag is for people.
-- The signing key is a masked, protected CI variable and exists only on the protected branch.
+- The signing key is a masked, protected CI variable and exists only on the protected branch. The signing job is
+  in every pipeline of that branch and fails when the key is missing, so a deleted variable cannot turn signing
+  off quietly.
 
 The two release jobs are in [samples/ci](../samples/ci/image-scan-and-sign.yml).
 

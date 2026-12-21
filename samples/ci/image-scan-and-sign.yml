@@ -28,8 +28,9 @@ sign:
   stage: release
   extends: .publish
   image: alpine:3
-  # An image that failed the scan is not signed, and what is not signed is
-  # not admitted to the cluster.
+  # An image that failed the scan is not signed. The cluster does not check
+  # the signature at admission yet, so until it does this job is the control:
+  # it is in every pipeline of the default branch and fails without its key.
   needs:
     - job: assemble
       artifacts: true
@@ -37,11 +38,16 @@ sign:
       artifacts: true
   interruptible: false
   rules:
+    # The key is not part of the condition. A job whose rules do not match is
+    # left out of the pipeline, and a pipeline without it is green: a key
+    # variable deleted by mistake would then publish unsigned images quietly.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+  script:
     # COSIGN_PRIVATE_KEY_B64 is the encrypted key file, base64 on one line so
     # that it can be a masked variable; COSIGN_PASSWORD decrypts it. Both are
     # protected: they exist only in pipelines of protected branches.
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $COSIGN_PRIVATE_KEY_B64
-  script:
+    - test -n "$COSIGN_PRIVATE_KEY_B64" || { echo 'sign failed reason="COSIGN_PRIVATE_KEY_B64 is not set"'; exit 1; }
+    - test -n "$COSIGN_PASSWORD" || { echo 'sign failed reason="COSIGN_PASSWORD is not set"'; exit 1; }
     - test -s cosign.pub || { echo 'sign failed reason="cosign.pub is not in the repository"'; exit 1; }
     - wget -q -O /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64"
     - echo "${COSIGN_SHA256}  /usr/local/bin/cosign" | sha256sum -c -

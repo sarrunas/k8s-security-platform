@@ -22,9 +22,21 @@ spec:
               protocol: ANY
           # Names are looked up through the DNS proxy of Cilium, which is what
           # lets the rule below be written with a name instead of addresses.
+          # Only the names the worker has a use for are answered: a lookup of
+          # any other name is refused, so DNS cannot carry data out through
+          # the cluster resolver. The names under cluster.local are answered
+          # by the cluster DNS itself and never forwarded. "*" stands for one
+          # label; the pattern with two of them is the first candidate the
+          # resolver tries for the database address, given as name.namespace.
+          # The pod sets ndots to 2 (in its deployment) so that nothing else is
+          # tried through the search list: the image is musl-based, and musl
+          # gives up on a lookup at the first refused candidate.
           rules:
             dns:
-              - matchPattern: "*"
+              - matchName: api.anthropic.com
+              - matchPattern: "*.detection-hub.svc.cluster.local"
+              - matchPattern: "*.*.detection-hub.svc.cluster.local"
+              - matchPattern: "*.monitoring.svc.cluster.local"
     - toEndpoints:
         - matchLabels:
             cnpg.io/cluster: hub-db
