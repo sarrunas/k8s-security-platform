@@ -1,8 +1,8 @@
 # k8s-security-platform
 
-A self-hosted Kubernetes platform built to practise security engineering end to end: a DevSecOps delivery
-pipeline, detection-as-code over six telemetry sources, and an AI analyst that triages the alerts under rules
-written in code.
+A self-hosted Kubernetes platform built to learn and practise security engineering end to end, and to host my
+personal projects. It has three parts: a DevSecOps delivery pipeline, detection-as-code over six telemetry
+sources, and an AI analyst that triages the alerts under rules written in code.
 
 It runs on four cloud servers (kubeadm, one control plane and three workers), and everything on it is deployed
 from Git through merge requests.
@@ -16,8 +16,7 @@ from Git through merge requests.
 
 This is the public description of a private project: the architecture, the decisions behind it, measured results
 and a selection of real source files. The full source lives in five private repositories (platform, infrastructure,
-detection rules, the Detection Hub application, and a demo application with the shared CI template). I am happy
-to walk through any of them in a conversation.
+detection rules, the Detection Hub application, and a demo application with the shared CI template).
 
 Names, addresses and account identifiers are replaced with placeholders. Nothing here is a turnkey installer.
 
@@ -138,15 +137,9 @@ Known limits:
 - Images are signed, but the signature is not yet verified at admission.
 - The application pipeline template has the findings upload job, but the import into DefectDojo is switched on for
   the platform repository only so far.
-- The AI triage has run on a small number of real alerts. There is no evaluation set yet, so its accuracy is not
-  measured.
-- Security alerts still reach the on-call channel directly, in parallel to the hub, until the triage has been
-  watched for longer.
 
 Next:
 
-- An evaluation set for the triage, built from the existing rule fixtures.
-- Signature verification at admission, then enforcing the admission policies.
 - Scheduled DAST against a deliberately vulnerable application, with the findings feeding the detections (a purple
   loop).
 - Audit logs of the services around the cluster (cloud provider, Git hosting, VPN).
