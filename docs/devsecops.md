@@ -11,8 +11,8 @@
 4. Renovate opens merge requests for chart and image updates in the platform repository, and they go through the
    same gates as a change made by a person.
 
-CI never holds cluster credentials. A compromised pipeline can produce a bad artifact or a bad merge request. It
-cannot deploy.
+CI never holds cluster credentials. A compromised pipeline can produce a bad artifact or a bad merge request, but
+it cannot deploy.
 
 ## Platform pipeline
 
@@ -31,8 +31,8 @@ Eleven jobs. All but the upload block the merge.
 | `cp-rescale-test` | The job that resizes the control plane when capacity appears |
 | `defectdojo-upload` | Sends the scan reports to DefectDojo from `main` |
 
-The second half of that table is the part I care about most. Glue code, policy and log parsing are where
-platforms usually have no tests, and they are exactly the code that fails silently.
+I care most about the second half of that table. Glue code, policy and log parsing usually have no tests on a
+platform, and they are the code that fails silently.
 
 Accepted risks live in one file, one entry per finding and file, each with a written reason and an expiry date.
 An expired exception fails the pipeline again.
@@ -53,13 +53,13 @@ A shared template; a service sets only its base image. Ten jobs:
 | | `sign` | signing or the check of the signature fails |
 | report | `defectdojo-upload` | never; reports are sent also when a gate failed |
 
-Properties that matter:
+How the template handles images:
 
-- **No privileged builder.** The image is assembled from a pinned base image and one layer, without a Docker
-  daemon or a privileged pod. This keeps the CI namespace at the `baseline` Pod Security level.
-- **Merge requests never publish.** Only the protected branch pushes an image, and only a scanned image is signed.
-- **Digest from the first moment.** The image is referred to by digest everywhere; the tag is for people.
-- **The signing key** is a masked, protected CI variable and exists only on the protected branch.
+- The image is assembled from a pinned base image and one layer, without a Docker daemon or a privileged pod.
+  This keeps the CI namespace at the `baseline` Pod Security level.
+- Merge requests never publish. Only the protected branch pushes an image, and only a scanned image is signed.
+- The image is referred to by digest everywhere, from the moment it is pushed; the tag is for people.
+- The signing key is a masked, protected CI variable and exists only on the protected branch.
 
 The two release jobs are in [samples/ci](../samples/ci/image-scan-and-sign.yml).
 
@@ -88,16 +88,16 @@ breaks second is how a policy engine gets switched off again.
 
 ## Secrets
 
-- **OpenBao** (three replicas, Raft) holds application secrets. Each namespace that needs secrets has a reader
+- OpenBao (three replicas, Raft) holds application secrets. Each namespace that needs secrets has a reader
   role bound to its own service account and limited to its own path. External Secrets syncs them into the
   namespace.
 - The secret store is configured by a job from a script in Git, and that script has tests.
-- **Sealed Secrets** carry the few secrets needed before the secret store is up.
+- Sealed Secrets carry the few secrets needed before the secret store is up.
 - The audit log of the secret store goes into the log pipeline and has eleven detection rules: root token use,
   policy changes outside the configuration job, reads by an identity that is not the sync controller, audit
   device changes, sealing and peer removal.
 
-## Hardening of the delivery path itself
+## Hardening of the delivery path
 
 - CI job pods: dedicated namespace, no service account token, user namespaces, no privilege escalation, egress
   limited to DNS, public HTTP(S) and DefectDojo, cloud metadata endpoint blocked.

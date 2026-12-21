@@ -56,7 +56,7 @@ attacker: it is escaped on display and marked as data when a model reads it.
 | What an application refused or rejected | The application's own security events |
 | Is the monitoring itself being switched off | Rules on the audit log and on the secret store, plus a heartbeat to an external dead-man's switch |
 
-## Data flows worth knowing
+## Data flows
 
 1. **Code to cluster.** Merge request, pipeline gates, merge, push mirror, Argo CD sync. Images are built in the
    application pipeline, scanned, signed and then referenced by digest in the platform repository.

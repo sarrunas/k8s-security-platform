@@ -11,7 +11,7 @@
 | Access | No public inbound rule for SSH or the Kubernetes API. Administration over a tailnet |
 
 Upstream Kubernetes on plain machines was chosen over a managed service on purpose. A managed control plane hides
-exactly the parts this project is about: the audit policy, the static pod manifests, etcd, the node operating
+the parts this project is about: the audit policy, the static pod manifests, etcd, the node operating
 system.
 
 ## Who owns which resource
@@ -67,4 +67,4 @@ no credential, but it needs host path pods on every node including the control p
 ## Host audit
 
 auditd rules are installed with Ansible and Laurel turns the events into JSON for the log pipeline. The rule set
-is small and high-signal by decision. See [detection-engineering.md](detection-engineering.md#runtime-and-host-policy).
+is deliberately small. See [detection-engineering.md](detection-engineering.md#runtime-and-host-policy).

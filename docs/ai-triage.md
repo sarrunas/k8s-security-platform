@@ -8,7 +8,7 @@ Most alerts on this platform are settled by reading a few more log lines: who el
 before, whether a deployment happened. That is reading and judgement, it is the same every time, and one person
 reads all alerts.
 
-## The design in one paragraph
+## Design
 
 Alertmanager posts security alerts to the **Detection Hub**, a small web application (FastAPI, PostgreSQL,
 server-rendered pages) written for this platform. A separate worker process collects alerts of the same rule into
@@ -19,7 +19,7 @@ model did.
 
 ## Guardrails
 
-The interesting part of putting a model into a security workflow is what it is not allowed to do.
+Most of the design is limits on the model: what it can reach, what it can change, and what a wrong answer can cost.
 
 | Risk | What limits it |
 |---|---|
@@ -29,7 +29,7 @@ The interesting part of putting a model into a security workflow is what it is n
 | Secrets leave the cluster | Alert fields and query results pass through [a redaction step](../samples/ai-triage/redact.py) before they are sent: tokens, keys, passwords in addresses and in assignments. The stored alert keeps the original. |
 | The API key leaks or is misused | Only the worker pod has it, from the secret store. The web process, which parses outside input and serves people, does not. [The worker's network policy](../samples/ai-triage/worker-egress-networkpolicy.yaml) allows the database, the log store, the rule engine and one outside host name. |
 | An alert storm becomes a bill | One run per burst, a cheaper model unless an alert is critical, a hard limit on queries and turns per run, and a daily run limit. |
-| The model or the API is down | Every failure ends as "escalated": the alerts stay open and a person looks. The system fails toward more human work, never toward silence. |
+| The model or the API is down | Every failure ends as "escalated": the alerts stay open and a person looks. |
 | Nobody can tell why an alert was closed | Each run stores its queries, the stated purpose of each query, the row counts, the verdict, the evidence, the model, the tokens and the cost. Closing can be undone on the alert page. |
 
 Limits per run: 8 queries, 50 rows per query, a window of 24 hours before and 1 hour after the alert, 12 turns.
@@ -64,7 +64,7 @@ content security policy can forbid inline scripts and styles without exceptions.
 
 ## Measured so far
 
-The numbers are small and I state them as they are.
+The numbers are small.
 
 - **First real run in the cluster.** A test binary executed from `/tmp` on a worker node. Verdict `suspicious`,
   confidence 0.60, escalated. 5 queries, 16 seconds, about 86,000 input and 3,200 output tokens, about one US

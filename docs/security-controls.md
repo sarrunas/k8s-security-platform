@@ -1,7 +1,7 @@
 # Security controls and evidence
 
 Each control below is enforced or produced automatically. The last column says where the evidence comes from,
-because a control nobody can show is a claim.
+so each control can be checked.
 
 | Control | How it is enforced | Evidence |
 |---|---|---|

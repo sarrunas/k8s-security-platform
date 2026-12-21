@@ -25,19 +25,19 @@ Names, addresses and account identifiers are replaced with placeholders. Nothing
 
 ### 1. DevSecOps: every change goes through gates
 
-- **One way in.** Protected `main`, merge requests only, pipeline must pass. Argo CD applies what is in Git and
-  reverts manual drift. Nobody deploys with `kubectl`.
-- **Platform pipeline, 11 jobs.** gitleaks, Semgrep, Trivy config scan and shellcheck block the merge. So do tests
-  of the things that usually have none: the log pipeline transforms, the admission policies, the secret store
-  configuration and the scanner export jobs.
-- **Application pipeline, 10 jobs, as a shared template.** Lint, tests, SAST, secret scan, dependency scan, image
-  scan with SBOM, and a cosign signature that only a scanned image gets. Images are assembled without a privileged
-  builder and deployed by digest.
-- **Findings have one home.** The platform pipeline, the in-cluster image scanner (Trivy Operator) and the daily
-  node OS scan (Vuls) report into DefectDojo, deduplicated and closed automatically when fixed.
-- **Platform controls.** Admission policies (Kyverno), default-deny network policies (Cilium), secrets from OpenBao
-  through External Secrets, automatic dependency updates (Renovate), unattended patching with coordinated reboots,
-  encrypted off-site control plane backups with a restore test in the repository.
+- A change reaches the cluster one way: a merge request to a protected `main`, with a passing pipeline. Argo CD
+  applies what is in Git and reverts manual drift. Nobody deploys with `kubectl`.
+- The platform pipeline has 11 jobs. gitleaks, Semgrep, Trivy config scan and shellcheck block the merge. So do
+  tests of the things that usually have none: the log pipeline transforms, the admission policies, the secret
+  store configuration and the scanner export jobs.
+- The application pipeline is a shared template with 10 jobs: lint, tests, SAST, secret scan, dependency scan,
+  image scan with SBOM, and a cosign signature that only a scanned image gets. Images are assembled without a
+  privileged builder and deployed by digest.
+- The platform pipeline, the in-cluster image scanner (Trivy Operator) and the daily node OS scan (Vuls) all
+  report into DefectDojo, where findings are deduplicated and closed automatically when fixed.
+- The platform controls are admission policies (Kyverno), default-deny network policies (Cilium), secrets from
+  OpenBao through External Secrets, automatic dependency updates (Renovate), unattended patching with coordinated
+  reboots, and encrypted off-site control plane backups with a restore test in the repository.
 
 Details: [docs/devsecops.md](docs/devsecops.md)
 
@@ -69,16 +69,16 @@ Alerts land in the **Detection Hub**, a small application I wrote for this platf
 alerts to a language model that can do exactly two things: run a bounded, read-only query on the log store, and
 submit a verdict.
 
-- **The model gives a verdict. Code decides.** Alerts are closed only on a `benign` verdict above a confidence
+- The model gives a verdict and code decides. Alerts are closed only on a `benign` verdict above a confidence
   threshold and below a severity limit. Everything else, including every failure, goes to a person.
-- **Logs are attacker-controlled text.** Tool results are marked as data, the verdict must pass a schema, and the
+- Logs are attacker-controlled text, so tool results are marked as data and the verdict must pass a schema. The
   worst a hostile log line can achieve is a wrong verdict on an alert that was allowed to be closed automatically.
-- **Least privilege for the model path.** Only the worker holds the API key. Its network policy allows the
-  database, the log store and one outside host name.
-- **Credentials are removed** from everything before it leaves the cluster.
-- **Every run is kept**: the queries, the reasoning before each query, the verdict, tokens and cost.
-- **Built to be read by a person.** Rule titles in plain words, filters on every field, a light and a dark
-  theme, no JavaScript framework and a strict content security policy.
+- Only the worker holds the API key. Its network policy allows the database, the log store and one outside host
+  name.
+- Credentials are removed from everything before it leaves the cluster.
+- Every run is kept: the queries, the reasoning before each query, the verdict, tokens and cost.
+- The interface is built to be read by a person: rule titles in plain words, filters on every field, a light and
+  a dark theme, no JavaScript framework and a strict content security policy.
 
 First run on a real alert in the cluster: 5 queries, 16 seconds, about one US cent, verdict `suspicious` at 0.60,
 escalated. That was the right outcome for a test binary executed from `/tmp`.
@@ -131,7 +131,7 @@ Details: [docs/ai-triage.md](docs/ai-triage.md)
 
 Running in the cluster today: everything described above.
 
-Known limits, stated plainly:
+Known limits:
 
 - One control plane node. Backups and a restore runbook exist, high availability does not.
 - The admission policies run in report-only mode while their reports are reviewed. They do not reject yet.

@@ -12,8 +12,8 @@ ATT&CK mapping in its labels, and one way into the cluster, a merge request.
 
 ## Sources
 
-Detection does not stop at the Kubernetes API. The same pipeline covers the kernel, the network, the hosts, the
-secret store and the applications.
+One pipeline covers the Kubernetes API, the kernel, the network, the hosts, the secret store and the
+applications.
 
 | Source | What it sees | Rule area | Rules |
 |---|---|---|---|
@@ -83,7 +83,7 @@ one merge request, or nobody will tune.
 
 ## A false positive from start to finish
 
-A real one, from the day the Detection Hub went live.
+This one happened on the day the Detection Hub went live.
 
 **What happened.** A change to the monitoring configuration was merged. Forty critical alerts of
 `K8sSecurityToolingTampered` arrived within a minute.
@@ -92,7 +92,7 @@ A real one, from the day the Detection Hub went live.
 runs under its own service account, not under the GitOps controller, so the rule did what it was written to do.
 
 **The tempting fix** is to exclude that service account. That would also hide the same account deleting a
-detection rule, which is exactly what the rule exists to catch.
+detection rule, which is what the rule exists to catch.
 
 **The fix that was merged** excludes one actor, on one resource, for names with one prefix:
 
@@ -120,8 +120,9 @@ Rules can only match what the sensors report. Three Tetragon tracing policies de
 writes to system paths from containers, outbound connections to public addresses, and kernel tampering (module
 loads, ptrace). One is in [samples/runtime-policy](../samples/runtime-policy/container-file-write.yaml). On the hosts,
 a deliberately small auditd rule set covers identity files, sudoers, cron, SSH access, systemd units, the
-dynamic linker preload file, kernel modules and reads of cluster credentials by a logged-in person. Small on purpose: an unfiltered `execve` rule on a
-Kubernetes node records every container entry point and health check.
+dynamic linker preload file, kernel modules and reads of cluster credentials by a logged-in person. The set stays
+small because an unfiltered `execve` rule on a Kubernetes node records every container entry point and health
+check.
 
 ## Runbooks
 
