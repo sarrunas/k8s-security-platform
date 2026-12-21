@@ -129,7 +129,7 @@ of the application.*
 | Scanning | gitleaks, Semgrep, Trivy, shellcheck, Trivy Operator, Vuls, DefectDojo |
 | Supply chain | hash-pinned dependencies, image built without a daemon, SBOM, cosign |
 | Policy and secrets | Kyverno, Pod Security Admission, Cilium network policies, OpenBao, External Secrets, Sealed Secrets |
-| Telemetry | Kubernetes audit log, Tetragon, Hubble, auditd with Laurel, journald, Vector |
+| Telemetry | Kubernetes audit log, Tetragon, Hubble, auditd with Laurel, journald, container logs (nginx, applications, PostgreSQL, OpenBao audit), all collected by Vector |
 | Detection | VictoriaLogs, vmalert (LogsQL rules), Alertmanager, MITRE ATT&CK mapping |
 | AI | Anthropic Messages API with tool use, FastAPI, PostgreSQL |
 | Access | Tailscale for people, an outbound tunnel for the one public webhook endpoint |
