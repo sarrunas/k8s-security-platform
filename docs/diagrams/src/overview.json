@@ -88,8 +88,8 @@
       "id": "rules",
       "zone": "detect",
       "kind": "security",
-      "label": "53 rules as code",
-      "sublabel": "199 test cases, ATT&CK"
+      "label": "97 rules as code",
+      "sublabel": "346 test cases, ATT&CK"
     },
     {
       "id": "alerts",

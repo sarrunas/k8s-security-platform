@@ -100,7 +100,7 @@
       "zone": "rules",
       "kind": "external",
       "label": "Rule repository",
-      "sublabel": "53 rules, 199 fixture cases"
+      "sublabel": "97 rules, 346 fixture cases"
     },
     {
       "id": "replay",
