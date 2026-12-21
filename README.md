@@ -77,16 +77,19 @@ submit a verdict.
   database, the log store and one outside host name.
 - **Credentials are removed** from everything before it leaves the cluster.
 - **Every run is kept**: the queries, the reasoning before each query, the verdict, tokens and cost.
+- **Built to be read by a person.** Rule titles in plain words, filters on every field, a light and a dark
+  theme, no JavaScript framework and a strict content security policy.
 
 First run on a real alert in the cluster: 5 queries, 16 seconds, about one US cent, verdict `suspicious` at 0.60,
 escalated. That was the right outcome for a test binary executed from `/tmp`.
 
 Details: [docs/ai-triage.md](docs/ai-triage.md)
 
-![An alert page of the Detection Hub with the verdict, the queries that led to it and the suggested rule change](docs/screenshots/detection-hub-alert.png)
+![Alert list of the Detection Hub: counters, filters on every field, and for each alert the rule title, where it happened, the verdict and the state](docs/screenshots/detection-hub-list.png)
 
-*Alert page of the Detection Hub. Local test run: the application and the pipeline are the real ones, the data is
-test data, and the model reply is scripted to reproduce a real false positive from the cluster, described in [docs/detection-engineering.md](docs/detection-engineering.md#a-false-positive-from-start-to-finish).*
+![Alert page of the Detection Hub: the verdict and its evidence, each query that led to it, the decision and the cost of the run](docs/screenshots/detection-hub-alert.png)
+
+*Alert list and alert page of the Detection Hub. The alert page shows a triage run as it happened in the cluster: the text and the queries are the model's own, with addresses and the account name replaced. The other alerts in the list are sample data, built from the titles, IDs and techniques of the real rules, and the pictures were taken from a local run of the application.*
 
 ## What is in this repository
 

@@ -46,12 +46,21 @@ The platform already runs n8n, and an agent loop there would have been quicker t
 
 ## What it looks like
 
-![Alert page](screenshots/detection-hub-alert.png)
+![Alert list of the Detection Hub: counters, filters on every field, and for each alert the rule title, where it happened, the verdict and the state](screenshots/detection-hub-list.png)
 
-![Alert list](screenshots/detection-hub-list.png)
+![Alert page of the Detection Hub: the verdict and its evidence, each query that led to it, the decision and the cost of the run](screenshots/detection-hub-alert.png)
 
-*Both from a local test run with test data and a scripted model reply. The application and the pipeline are the
-real ones.*
+*The alert page shows a triage run as it happened in the cluster: the text and the queries are the model's own, with addresses and the account name replaced. The other alerts in the list are sample data, built from the titles, IDs and techniques of the real rules, and the pictures were taken from a local run of the application.*
+
+The list is the working view. Each alert is shown by the title of its rule, with the rule ID, the ATT&CK technique
+and the stable alert name under it. Alerts can be filtered by severity, detection, category, tactic, technique,
+node, namespace, pod, verdict, outcome and status, and the filters are kept in the address, so a filtered view can
+be bookmarked or sent to someone. The page of one alert answers, in this order: what the analyst
+concluded, how it got there (each query with the reason for it and the number of rows it returned), what it
+suggests changing in the rule (when it suggests anything), what the rule looks for, and what happened to the alert since.
+
+The interface is server-rendered HTML with a few lines of htmx. The theme switch is a form and a cookie, so the
+content security policy can forbid inline scripts and styles without exceptions.
 
 ## Measured so far
 
@@ -65,11 +74,16 @@ The numbers are small and I state them as they are.
   returned nothing. It also had no way to know which activity is routine on this platform. Both were fixed in the
   prompt: a hint on the field, and a short list of operator notes (who deploys, which jobs rewrite what, when
   nodes reboot, how tests are named).
+- **The run in the picture above.** I opened an exec into a demo pod as a detection test. The model recognised the
+  test, and still returned `suspicious` at 0.60, because seconds earlier the same identity had listed the
+  sealed-secrets key from a second client that it could not place on any node. 8 queries, one of them rejected by
+  the bounds of the query tool, 18 seconds, about 123,000 input and 3,800 output tokens, 1.4 US cents. A person had
+  to confirm it, which is the intended outcome.
 - **Tuning the threshold.** The first `benign` verdicts arrived with confidence 0.85, under the threshold of 0.9
   set at the start, and were left open for a person. The threshold was then lowered to 0.85. It is one number in
   the configuration, and every run it affects can be read afterwards.
-- **Tests.** 134 automated tests of the hub, among them the decision rule, the redaction and the bounds of the
-  query tool. Separately, an end-to-end run with a real PostgreSQL, a real VictoriaLogs and a stand-in for the
+- **Tests.** 139 automated tests of the hub run in the pipeline, among them the decision rule, the redaction
+  and the bounds of the query tool. A further 19 need a real PostgreSQL or VictoriaLogs and are skipped there. Separately, an end-to-end run with a real PostgreSQL, a real VictoriaLogs and a stand-in for the
   model API: six alerts became one run, two queries, one verdict and six closed alerts, and nothing that was
   sent contained a credential.
 

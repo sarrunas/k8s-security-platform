@@ -48,6 +48,11 @@ components outside the GitOps controller: an attempt to blind the monitoring (T1
 Conventions every rule follows:
 
 - One rule per file, with a stable rule ID (`K8S-AUD-007`) that is never reused.
+- Two names. The alert name (`K8sSecurityToolingTampered`) is an identifier: routing, silences, fixtures and
+  runbooks refer to it, so it does not change. The `title` annotation (`Kubernetes Security Tooling Changed
+  Outside GitOps`) is what a person reads in the alert list: platform first, title case, at most 70 characters,
+  unique. The linter checks all of that, so a title can be reworded without touching anything that matches on
+  the name.
 - Required labels: `severity`, `category`, `tactic`, `mitre`, `rule_id`. The coverage table and the Navigator
   layer are generated from them, and the pipeline fails when they are out of date.
 - The expression ends in a `stats by (...)`. The `by` fields become the alert's labels, so they are kept few.

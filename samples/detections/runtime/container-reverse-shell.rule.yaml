@@ -21,5 +21,6 @@ spec:
         mitre: T1059.004
         rule_id: TET-RT-005
       annotations:
+        title: Container Reverse Shell Command
         summary: 'Reverse shell pattern in {{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.binary }} {{ $labels.args }}'
         description: A process started in a pod with arguments typical for a reverse or bind shell (/dev/tcp redirection, interactive bash, nc -e, socat exec, socket+pty one-liners).

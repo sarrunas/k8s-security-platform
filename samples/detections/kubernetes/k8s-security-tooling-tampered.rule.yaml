@@ -21,5 +21,6 @@ spec:
         mitre: T1562.001
         rule_id: K8S-AUD-007
       annotations:
+        title: Kubernetes Security Tooling Changed Outside GitOps
         summary: '{{ $labels.actor }} {{ $labels.verb }} {{ $labels.resource }} {{ $labels.namespace }}/{{ $labels.object_name }}'
         description: A detection rule, tracing policy, log collector or alerting component was changed or deleted outside the GitOps controller. These objects are only supposed to change through a merge request, so a direct change is either an emergency fix or an attempt to blind the monitoring. The job of the monitoring chart that rewrites the chart's own alerting rules (vmks-rule-) after every upgrade is left out, for those rules only.
