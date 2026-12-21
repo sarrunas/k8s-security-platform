@@ -9,7 +9,7 @@ from Git through merge requests.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/overview-dark.png">
-  <img src="docs/diagrams/overview-light.png" alt="The three parts of the platform: a merge request goes through pipeline gates to a signed image in the cluster, six log sources feed 53 rules that raise alerts, and an AI analyst gives a verdict that code and a person decide on">
+  <img src="docs/diagrams/overview-light.png" alt="The three parts of the platform: a merge request goes through pipeline gates to a signed image in the cluster, six log sources feed 97 rules that raise alerts, and an AI analyst gives a verdict that code and a person decide on">
 </picture>
 
 Detailed diagrams: [the whole platform](docs/architecture.md), [the delivery path](docs/devsecops.md) and
@@ -58,9 +58,9 @@ Details: [docs/devsecops.md](docs/devsecops.md)
 | | |
 |---|---|
 | Log sources | 6: Kubernetes API audit, Tetragon (eBPF), Cilium Hubble, Linux auditd, systemd journal, container logs (applications, PostgreSQL, OpenBao audit) |
-| Rules | 53, each with a rule ID, severity and ATT&CK mapping |
-| ATT&CK coverage | 12 tactics, 36 techniques ([coverage table](docs/coverage.md), [Navigator layer](docs/attack-navigator-layer.json)) |
-| Test fixtures | 199 cases: 103 that must fire, 96 that must stay silent |
+| Rules | 97, each with a rule ID, severity and ATT&CK mapping |
+| ATT&CK coverage | 12 tactics, 50 techniques ([coverage table](docs/coverage.md), [Navigator layer](docs/attack-navigator-layer.json)) |
+| Test fixtures | 346 cases: 173 that must fire, 173 that must stay silent |
 | Deployment | a merge to `main` of the rule repository |
 
 Every rule is replayed in CI against a throwaway VictoriaLogs with its fixtures, the same way the rule engine
@@ -115,7 +115,7 @@ of the application.*
 | [docs/security-controls.md](docs/security-controls.md) | Each control, how it is enforced and where the evidence comes from |
 | [docs/decisions.md](docs/decisions.md) | The main decisions: what was chosen, what was rejected, what it costs |
 | [docs/postmortems/](docs/postmortems/) | A blameless post-mortem of a change that went wrong |
-| [docs/coverage.md](docs/coverage.md) | All 53 rules with source, severity and ATT&CK technique |
+| [docs/coverage.md](docs/coverage.md) | All 97 rules with source, severity and ATT&CK technique |
 | [docs/diagrams/](docs/diagrams/) | The diagrams as PNG and SVG, light and dark, with their sources |
 | [samples/](samples/) | Real files from the private repositories: three detections with tests, an admission policy, a runtime policy, pipeline jobs, the triage decision code |
 

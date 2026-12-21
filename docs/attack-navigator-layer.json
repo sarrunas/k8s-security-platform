@@ -15,8 +15,8 @@
     },
     {
       "techniqueID": "T1041",
-      "score": 1,
-      "comment": "NET-HBL-004 Network Egress from Restricted Namespace",
+      "score": 2,
+      "comment": "NET-HBL-004 Network Egress from Restricted Namespace; NET-HBL-007 Network Connection Denied from Detection Hub",
       "enabled": true
     },
     {
@@ -39,15 +39,21 @@
     },
     {
       "techniqueID": "T1059",
-      "score": 1,
-      "comment": "TET-RT-010 Linux Process Executed from Temp Directory",
+      "score": 2,
+      "comment": "TET-RT-010 Linux Process Executed from Temp Directory; TET-RT-014 Container Process Executed from Temp Directory",
       "enabled": true,
       "showSubtechniques": true
     },
     {
       "techniqueID": "T1059.004",
-      "score": 3,
-      "comment": "NODE-AUD-010 Linux Reverse Shell Command in Login Session; TET-RT-005 Container Reverse Shell Command; TET-RT-006 Linux Reverse Shell Command",
+      "score": 4,
+      "comment": "NODE-AUD-010 Linux Reverse Shell Command in Login Session; TET-RT-005 Container Reverse Shell Command; TET-RT-006 Linux Reverse Shell Command; TET-RT-018 Container Shell Started by Service Process",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.002",
+      "score": 1,
+      "comment": "NODE-AUD-012 Linux Logs or Shell History Removed in Login Session",
       "enabled": true
     },
     {
@@ -58,8 +64,8 @@
     },
     {
       "techniqueID": "T1078",
-      "score": 3,
-      "comment": "APP-AUTH-002 Application Request Denied by Role Permissions; BAO-AUD-001 OpenBao Root Token Used; BAO-AUD-005 OpenBao Administrator Login",
+      "score": 5,
+      "comment": "APP-AUTH-002 Application Request Denied by Role Permissions; BAO-AUD-001 OpenBao Root Token Used; BAO-AUD-005 OpenBao Administrator Login; K8S-AUD-021 Kubernetes API Request with Impersonation; K8S-AUD-022 Kubernetes User Request from Outside the Tailnet",
       "enabled": true
     },
     {
@@ -69,9 +75,15 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1095",
+      "score": 1,
+      "comment": "TET-RT-020 Container Shell Connected to Public Address",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1098",
-      "score": 4,
-      "comment": "BAO-AUD-002 OpenBao Policy Changed Outside Config Job; BAO-AUD-009 OpenBao Token Created Directly; K8S-AUD-002 Kubernetes RBAC Changed Outside GitOps; K8S-AUD-003 Kubernetes Cluster-Admin Binding Created or Modified",
+      "score": 5,
+      "comment": "BAO-AUD-002 OpenBao Policy Changed Outside Config Job; BAO-AUD-009 OpenBao Token Created Directly; K8S-AUD-002 Kubernetes RBAC Changed Outside GitOps; K8S-AUD-003 Kubernetes Cluster-Admin Binding Created or Modified; K8S-AUD-017 Kubernetes Client Certificate Requested or Approved",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -82,9 +94,15 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1105",
+      "score": 2,
+      "comment": "TET-RT-013 Container Download Piped to Interpreter; TET-RT-016 Container Package Installed at Runtime",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1110",
-      "score": 4,
-      "comment": "APP-AUTH-001 Application API Token Guessing; BAO-AUD-006 OpenBao Login Refused Burst; DB-PG-001 PostgreSQL Authentication Failures; NODE-SSH-002 Linux SSH Authentication Failure Burst",
+      "score": 5,
+      "comment": "APP-AUTH-001 Application API Token Guessing; BAO-AUD-006 OpenBao Login Refused Burst; DB-PG-001 PostgreSQL Authentication Failures; NODE-SSH-002 Linux SSH Authentication Failure Burst; NODE-SSH-004 Linux SSH Login after Repeated Failures",
       "enabled": true
     },
     {
@@ -101,8 +119,14 @@
     },
     {
       "techniqueID": "T1190",
-      "score": 1,
-      "comment": "WEB-NGX-002 Web Attack Pattern in Request URI",
+      "score": 3,
+      "comment": "DB-PG-002 PostgreSQL SQL Error Burst; K8S-AUD-012 Kubernetes Anonymous API Request Accepted; WEB-NGX-002 Web Attack Pattern in Request URI",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1485",
+      "score": 2,
+      "comment": "BAO-AUD-012 OpenBao Secret Deleted or Destroyed; K8S-AUD-024 Kubernetes Namespace or Volume Deleted Outside GitOps",
       "enabled": true
     },
     {
@@ -115,6 +139,12 @@
       "techniqueID": "T1496",
       "score": 2,
       "comment": "TET-RT-004 Container Cryptominer Process Started; TET-RT-007 Linux Cryptominer Process Started",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1528",
+      "score": 2,
+      "comment": "K8S-AUD-016 Kubernetes Service Account Token Requested; TET-RT-011 Container Service Account Token Read by Command",
       "enabled": true
     },
     {
@@ -137,14 +167,39 @@
     },
     {
       "techniqueID": "T1550.001",
+      "score": 2,
+      "comment": "K8S-AUD-006 Kubernetes Service Account Token Used with Interactive Client; K8S-AUD-023 Kubernetes Service Account Token Used from Outside the Cluster",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552",
       "score": 1,
-      "comment": "K8S-AUD-006 Kubernetes Service Account Token Used with Interactive Client",
+      "comment": "NODE-AUD-014 Linux etcd Client Used in Login Session",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1552.001",
+      "score": 1,
+      "comment": "WEB-NGX-005 Web Sensitive File Served",
       "enabled": true
     },
     {
       "techniqueID": "T1552.004",
       "score": 1,
       "comment": "NODE-AUD-009 Linux Cluster Credentials Read in Login Session",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.005",
+      "score": 2,
+      "comment": "NET-HBL-006 Network Connection to Cloud Metadata Service; TET-RT-012 Container Command to Cloud Metadata Service",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.007",
+      "score": 2,
+      "comment": "K8S-AUD-008 Kubernetes Secret Read by User; K8S-AUD-009 Kubernetes Secret Read from Another Namespace by Workload",
       "enabled": true
     },
     {
@@ -167,21 +222,45 @@
     },
     {
       "techniqueID": "T1562",
-      "score": 1,
-      "comment": "BAO-AUD-004 OpenBao Audit Device Change Attempt",
+      "score": 2,
+      "comment": "APP-HUB-001 Application Alert Intake or Change Refused by Detection Hub; BAO-AUD-004 OpenBao Audit Device Change Attempt",
       "enabled": true,
       "showSubtechniques": true
     },
     {
       "techniqueID": "T1562.001",
+      "score": 3,
+      "comment": "K8S-AUD-007 Kubernetes Security Tooling Changed Outside GitOps; K8S-AUD-019 Kubernetes Admission Control Changed Outside GitOps; NODE-AUD-011 Linux Logging or Security Service Stopped in Login Session",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.004",
       "score": 1,
-      "comment": "K8S-AUD-007 Kubernetes Security Tooling Changed Outside GitOps",
+      "comment": "K8S-AUD-020 Kubernetes Network Policy Changed Outside GitOps",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.006",
+      "score": 4,
+      "comment": "TEL-SRC-001 Telemetry Kubernetes Audit Log Silent; TEL-SRC-002 Telemetry Network Flow Log Silent; TEL-SRC-003 Telemetry Process Events Missing from Node; TEL-SRC-004 Telemetry System Journal Missing from Node",
       "enabled": true
     },
     {
       "techniqueID": "T1562.012",
       "score": 1,
       "comment": "NODE-AUD-001 Linux Audit Configuration Modified",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1567",
+      "score": 1,
+      "comment": "NET-HBL-008 Network DNS Query for Tunnel or Callback Service",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1572",
+      "score": 1,
+      "comment": "K8S-AUD-014 Kubernetes Port Forward Opened",
       "enabled": true
     },
     {
@@ -198,32 +277,38 @@
     },
     {
       "techniqueID": "T1595.003",
-      "score": 1,
-      "comment": "WEB-NGX-003 Web Client Error Burst",
+      "score": 2,
+      "comment": "WEB-NGX-003 Web Client Error Burst; WEB-NGX-004 Web Request for Sensitive File or Admin Path",
       "enabled": true
     },
     {
       "techniqueID": "T1609",
-      "score": 2,
-      "comment": "K8S-AUD-001 Kubernetes Pod Exec by User; K8S-AUD-005 Kubernetes Pod Exec by Service Account",
+      "score": 5,
+      "comment": "K8S-AUD-001 Kubernetes Pod Exec by User; K8S-AUD-005 Kubernetes Pod Exec by Service Account; K8S-AUD-013 Kubernetes Debug Container Added to Pod; K8S-AUD-015 Kubernetes Kubelet Command Sent through Node Proxy; NODE-AUD-013 Linux Container Runtime Client Used in Login Session",
       "enabled": true
     },
     {
       "techniqueID": "T1610",
-      "score": 1,
-      "comment": "K8S-AUD-004 Kubernetes Pod Created with Host-Level Access",
+      "score": 2,
+      "comment": "K8S-AUD-004 Kubernetes Pod Created with Host-Level Access; K8S-AUD-018 Kubernetes Workload Changed Outside GitOps",
       "enabled": true
     },
     {
       "techniqueID": "T1611",
-      "score": 1,
-      "comment": "TET-RT-008 Linux Process Executed from Container Filesystem",
+      "score": 2,
+      "comment": "TET-RT-008 Linux Process Executed from Container Filesystem; TET-RT-019 Container Escape Command",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1613",
+      "score": 3,
+      "comment": "K8S-AUD-010 Kubernetes API Permissions Probed; K8S-AUD-011 Kubernetes Permission List Requested by Service Account; TET-RT-017 Container Reconnaissance or Attack Tool Started",
       "enabled": true
     },
     {
       "techniqueID": "T1620",
-      "score": 1,
-      "comment": "TET-RT-009 Linux Process Executed from Memory",
+      "score": 2,
+      "comment": "TET-RT-009 Linux Process Executed from Memory; TET-RT-015 Container Process Executed from Memory",
       "enabled": true
     },
     {
@@ -236,6 +321,10 @@
     },
     {
       "techniqueID": "T1055",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070",
       "showSubtechniques": true
     },
     {
@@ -263,10 +352,6 @@
       "showSubtechniques": true
     },
     {
-      "techniqueID": "T1552",
-      "showSubtechniques": true
-    },
-    {
       "techniqueID": "T1555",
       "showSubtechniques": true
     },
@@ -285,7 +370,7 @@
       "#66b1ff"
     ],
     "minValue": 0,
-    "maxValue": 4
+    "maxValue": 5
   },
   "legendItems": [
     {

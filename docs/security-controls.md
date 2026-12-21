@@ -24,7 +24,7 @@ so each control can be checked.
 | Administrative actions are logged | API audit log, node journal and auditd shipped to the log store | Log queries by source: `{source="k8s-audit"}`, `{source="journald"}`, `{source="auditd"}` |
 | Secrets do not leak into logs | Audit policy keeps Secrets, ConfigMaps and token requests at metadata level | `{source="k8s-audit"} resource:="secrets" level:!="Metadata"` returns nothing |
 | Runtime and network activity are monitored | Tetragon policies and Hubble flows exported to the log store | Log queries `{source="tetragon"}`, `{source="hubble"}` |
-| Security events raise alerts | 53 rules evaluated every minute, routed on a separate security route | Rule inventory with tests; alert history |
+| Security events raise alerts | 97 rules, most of them evaluated every minute, routed on a separate security route | Rule inventory with tests; alert history |
 | Detection logic is tested | Unit tests for log normalization; fixtures for every rule replayed in CI | Pipeline results of the platform and rule repositories |
 | Tampering with the monitoring is detected | Rules on changes to detection rules, tracing policies, the collector, audit configuration and the audit device of the secret store | The rules `K8S-AUD-007`, `NODE-AUD-*`, `BAO-AUD-*` and their fixtures |
 | The alerting pipeline itself is monitored | Heartbeat alert relayed to an external dead-man's switch | Ping history of the external check |
@@ -45,3 +45,5 @@ Controls a reviewer would ask for that are not in place yet:
 - A written vulnerability SLA with reporting.
 - A restore rehearsal of the control plane on real machines. The restore is tested against a local etcd only.
 - An end-to-end test of the dead-man's switch.
+- Detections on failed logins to n8n and on changed workflows. n8n writes no log a rule could read, so it is
+  covered only by what its processes and connections do.

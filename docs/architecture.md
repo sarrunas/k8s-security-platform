@@ -61,7 +61,7 @@ attacker: it is escaped on display and marked as data when a model reads it.
 1. **Code to cluster.** Merge request, pipeline gates, merge, push mirror, Argo CD sync. Images are built in the
    application pipeline, scanned, signed and then referenced by digest in the platform repository.
    Details: [devsecops.md](devsecops.md).
-2. **Event to alert.** Six sources, one collector, one schema, rules evaluated every minute, alerts routed by
+2. **Event to alert.** Six sources, one collector, one schema, most rules evaluated every minute, alerts routed by
    category. Details: [detection-engineering.md](detection-engineering.md).
 3. **Alert to decision.** Webhook into the hub, one triage run per burst, bounded log queries, verdict, coded
    decision, a person for everything that is not clearly harmless. Details: [ai-triage.md](ai-triage.md).

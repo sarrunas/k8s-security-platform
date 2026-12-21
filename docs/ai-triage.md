@@ -89,7 +89,7 @@ The numbers are small.
 
 ## What it cannot do yet
 
-- Accuracy is not measured, because there is no evaluation set. The plan is to build one from the 199 rule fixtures:
+- Accuracy is not measured, because there is no evaluation set. The plan is to build one from the 346 rule fixtures:
   cases that must fire as true positives, benign look-alikes as the negatives.
 - Bursts are per rule. Three different rules firing for one cause are three runs.
 - Cost per run is higher than it needs to be. Input tokens dominate, and prompt caching is not used yet.

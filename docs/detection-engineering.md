@@ -5,9 +5,9 @@ ATT&CK mapping in its labels, and one way into the cluster, a merge request.
 
 | | |
 |---|---|
-| Rules | 53 (25 critical, 28 warning) |
-| Fixture cases | 199: 103 must fire, 96 must stay silent |
-| ATT&CK | 12 tactics, 36 techniques |
+| Rules | 97 (54 critical, 43 warning) |
+| Fixture cases | 346: 173 must fire, 173 must stay silent |
+| ATT&CK | 12 tactics, 50 techniques |
 | Full list | [coverage.md](coverage.md), [Navigator layer](attack-navigator-layer.json) |
 
 ## Sources
@@ -17,12 +17,13 @@ applications.
 
 | Source | What it sees | Rule area | Rules |
 |---|---|---|---|
-| Kubernetes API audit log | Who did what to which object | `kubernetes` | 7 |
-| Tetragon (eBPF) | Process starts in containers and on the nodes, writes to system paths, kernel module loads, ptrace | `runtime` | 10 |
-| Cilium Hubble | Flows, refused connections, DNS queries | `network` | 5 |
-| auditd (as JSON through Laurel) and systemd journal | Shell sessions on the nodes, changes to accounts, sudoers, cron, SSH access, units, audit configuration | `linux` | 14 |
-| OpenBao audit log | Logins, secret reads, policy and auth changes, sealing | `secrets` | 11 |
-| Container logs | Reverse proxy access logs, security events of the services, PostgreSQL | `web`, `application`, `database` | 6 |
+| Kubernetes API audit log | Who did what to which object | `kubernetes` | 24 |
+| Tetragon (eBPF) | Process starts in containers and on the nodes, writes to system paths, kernel module loads, ptrace | `runtime` | 20 |
+| Cilium Hubble | Flows, refused connections, DNS queries | `network` | 8 |
+| auditd (as JSON through Laurel) and systemd journal | Shell sessions on the nodes, changes to accounts, sudoers, cron, SSH access, units, audit configuration | `linux` | 19 |
+| OpenBao audit log | Logins, secret reads, policy and auth changes, sealing | `secrets` | 12 |
+| Container logs | Reverse proxy access logs, security events of the services, PostgreSQL | `web`, `application`, `database` | 10 |
+| The sources themselves | The audit log or the flow log going silent, a node that stopped sending Tetragon or journal events | `telemetry` | 4 |
 
 ## One schema
 
@@ -76,7 +77,11 @@ The pipeline of the rule repository:
 4. **Secrets.** No credentials in the commit.
 
 A rule must have at least one case that fires and one that stays silent. The silent cases are where tuning
-happens: the benign look-alike goes there.
+happens: the benign look-alike goes there. Exclusions are checked the other way round too: for the 44 rules added
+last, every exclusion was taken out in turn, and each time a fixture failed.
+
+Fixtures are invented events, so they say nothing about noise. A second tool replays a new rule over the past days
+of the cluster's own logs before the merge request and lists what the rule would have reported.
 
 A merge to `main` is the deployment. There is no second approval step on purpose: tuning a noisy rule should cost
 one merge request, or nobody will tune.
