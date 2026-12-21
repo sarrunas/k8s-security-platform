@@ -8,9 +8,17 @@ It runs on four cloud servers (kubeadm, one control plane and three workers), an
 from Git through merge requests.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/platform-dark.png">
-  <img src="docs/diagrams/platform-light.png" alt="Architecture of the platform: sources outside the cluster, access and delivery, applications, the detection pipeline, the nodes, and the platform security services">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/overview-dark.png">
+  <img src="docs/diagrams/overview-light.png" alt="The three parts of the platform: a merge request goes through pipeline gates to a signed image in the cluster, six log sources feed 53 rules that raise alerts, and an AI analyst gives a verdict that code and a person decide on">
 </picture>
+
+Detailed diagrams: [the whole platform](docs/architecture.md), [the delivery path](docs/devsecops.md) and
+[the life of an alert](docs/ai-triage.md).
+
+![Alert list of the Detection Hub: counters, filters on every field, and for each alert the rule title, where it happened, the verdict and the state](docs/screenshots/detection-hub-list.png)
+
+*The Detection Hub, the application the alerts land in. The list shows sample data, built from the titles, IDs
+and techniques of the real rules.*
 
 ## What this repository is
 
@@ -23,6 +31,11 @@ Names, addresses and account identifiers are replaced with placeholders. Nothing
 ## The three parts
 
 ### 1. DevSecOps: every change goes through gates
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/delivery-dark.png">
+  <img src="docs/diagrams/delivery-light.png" alt="From a merge request to a signed image running in the cluster">
+</picture>
 
 - A change reaches the cluster one way: a merge request to a protected `main`, with a passing pipeline. Argo CD
   applies what is in Git and reverts manual drift. Nobody deploys with `kubectl`.
@@ -84,11 +97,11 @@ escalated. That was the right outcome for a test binary executed from `/tmp`.
 
 Details: [docs/ai-triage.md](docs/ai-triage.md)
 
-![Alert list of the Detection Hub: counters, filters on every field, and for each alert the rule title, where it happened, the verdict and the state](docs/screenshots/detection-hub-list.png)
-
 ![Alert page of the Detection Hub: the verdict and its evidence, each query that led to it, the decision and the cost of the run](docs/screenshots/detection-hub-alert.png)
 
-*Alert list and alert page of the Detection Hub. The alert page shows a triage run as it happened in the cluster: the text and the queries are the model's own, with addresses and the account name replaced. The other alerts in the list are sample data, built from the titles, IDs and techniques of the real rules, and the pictures were taken from a local run of the application.*
+*An alert page of the Detection Hub. It shows a triage run as it happened in the cluster: the text and the
+queries are the model's own, with addresses and the account name replaced. The picture was taken from a local run
+of the application.*
 
 ## What is in this repository
 
@@ -105,11 +118,6 @@ Details: [docs/ai-triage.md](docs/ai-triage.md)
 | [docs/coverage.md](docs/coverage.md) | All 53 rules with source, severity and ATT&CK technique |
 | [docs/diagrams/](docs/diagrams/) | The diagrams as PNG and SVG, light and dark, with their sources |
 | [samples/](samples/) | Real files from the private repositories: three detections with tests, an admission policy, a runtime policy, pipeline jobs, the triage decision code |
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/delivery-dark.png">
-  <img src="docs/diagrams/delivery-light.png" alt="From a merge request to a signed image running in the cluster">
-</picture>
 
 ## Stack
 

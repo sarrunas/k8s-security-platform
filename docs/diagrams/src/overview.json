@@ -1,0 +1,179 @@
+{
+  "title": "From a merge request to a triaged alert",
+  "subtitle": "The three parts of the platform. Each has its own detailed diagram.",
+  "tiers": [
+    {
+      "title": "1 · Deliver",
+      "zones": [
+        "deliver"
+      ]
+    },
+    {
+      "title": "2 · Detect",
+      "zones": [
+        "detect"
+      ]
+    },
+    {
+      "title": "3 · Triage",
+      "zones": [
+        "triage"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "deliver",
+      "title": "DevSecOps pipeline",
+      "note": "Git is the only way in",
+      "columns": 4
+    },
+    {
+      "id": "detect",
+      "title": "Detection as code",
+      "note": "rules tested like software",
+      "columns": 4
+    },
+    {
+      "id": "triage",
+      "title": "AI triage",
+      "note": "the model gives a verdict, code decides",
+      "columns": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mr",
+      "zone": "deliver",
+      "kind": "person",
+      "label": "Merge request",
+      "sublabel": "protected main"
+    },
+    {
+      "id": "gates",
+      "zone": "deliver",
+      "kind": "security",
+      "label": "Pipeline gates",
+      "sublabel": "tests, SAST, secrets, scans"
+    },
+    {
+      "id": "image",
+      "zone": "deliver",
+      "kind": "datastore",
+      "label": "Signed image",
+      "sublabel": "SBOM, cosign, by digest"
+    },
+    {
+      "id": "cluster",
+      "zone": "deliver",
+      "kind": "service",
+      "label": "Cluster",
+      "sublabel": "Argo CD applies Git"
+    },
+    {
+      "id": "sources",
+      "zone": "detect",
+      "kind": "security",
+      "label": "Six log sources",
+      "sublabel": "API, kernel, network, hosts"
+    },
+    {
+      "id": "store",
+      "zone": "detect",
+      "kind": "datastore",
+      "label": "One log schema",
+      "sublabel": "Vector, VictoriaLogs"
+    },
+    {
+      "id": "rules",
+      "zone": "detect",
+      "kind": "security",
+      "label": "53 rules as code",
+      "sublabel": "199 test cases, ATT&CK"
+    },
+    {
+      "id": "alerts",
+      "zone": "detect",
+      "kind": "service",
+      "label": "Alerts",
+      "sublabel": "Alertmanager"
+    },
+    {
+      "id": "hub",
+      "zone": "triage",
+      "kind": "service",
+      "label": "Detection Hub",
+      "sublabel": "every alert, every run"
+    },
+    {
+      "id": "model",
+      "zone": "triage",
+      "kind": "model",
+      "label": "AI analyst",
+      "sublabel": "read-only queries, a verdict"
+    },
+    {
+      "id": "decide",
+      "zone": "triage",
+      "kind": "job",
+      "label": "Decision in code",
+      "sublabel": "closes only clear benign"
+    },
+    {
+      "id": "person",
+      "zone": "triage",
+      "kind": "person",
+      "label": "Person",
+      "sublabel": "everything else"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mr",
+      "to": "gates"
+    },
+    {
+      "from": "gates",
+      "to": "image"
+    },
+    {
+      "from": "image",
+      "to": "cluster"
+    },
+    {
+      "from": "cluster",
+      "to": "sources",
+      "label": "telemetry"
+    },
+    {
+      "from": "sources",
+      "to": "store"
+    },
+    {
+      "from": "store",
+      "to": "rules"
+    },
+    {
+      "from": "rules",
+      "to": "alerts"
+    },
+    {
+      "from": "alerts",
+      "to": "hub",
+      "label": "webhook"
+    },
+    {
+      "from": "hub",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "person",
+      "label": "escalation"
+    }
+  ]
+}

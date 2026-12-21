@@ -1,6 +1,6 @@
 {
   "title": "Self-hosted Kubernetes security platform",
-  "subtitle": "Arrows run from where something starts to where it ends up.",
+  "subtitle": "What runs where, with the main flows only. Delivery and the alert path have their own diagrams.",
   "source": "Drawn from the platform, detection and application repositories. December 2026.",
   "tiers": [
     {
@@ -97,8 +97,8 @@
     },
     {
       "id": "nodes",
-      "title": "Every node",
-      "note": "1 control plane, 3 workers",
+      "title": "Telemetry sources",
+      "note": "collected by Vector on every node",
       "columns": 5
     }
   ],
@@ -168,14 +168,16 @@
       "zone": "gitops",
       "kind": "job",
       "label": "GitLab Runner",
-      "sublabel": "CI jobs as pods"
+      "sublabel": "CI jobs as pods",
+      "note": "Runs the pipeline jobs of GitLab.com as pods. See the delivery diagram."
     },
     {
       "id": "renovate",
       "zone": "gitops",
       "kind": "job",
       "label": "Renovate",
-      "sublabel": "dependency updates"
+      "sublabel": "dependency updates",
+      "note": "Opens dependency update merge requests on the platform repository. See the delivery diagram."
     },
     {
       "id": "hub-web",
@@ -210,7 +212,8 @@
       "zone": "apps",
       "kind": "service",
       "label": "demo-app",
-      "sublabel": "signed image"
+      "sublabel": "signed image",
+      "note": "Deployed from the shared pipeline template. Its logs are collected like every other workload's."
     },
     {
       "id": "vector",
@@ -244,7 +247,8 @@
       "zone": "secrets",
       "kind": "security",
       "label": "Kyverno",
-      "sublabel": "report-only policies"
+      "sublabel": "report-only policies",
+      "note": "Reviews admissions from the Kubernetes API in report-only mode."
     },
     {
       "id": "openbao",
@@ -285,35 +289,40 @@
       "zone": "nodes",
       "kind": "service",
       "label": "Kubernetes API",
-      "sublabel": "audit log"
+      "sublabel": "audit log",
+      "note": "Its audit log is collected by Vector. See the alert diagram."
     },
     {
       "id": "tetragon",
       "zone": "nodes",
       "kind": "security",
       "label": "Tetragon",
-      "sublabel": "process events"
+      "sublabel": "process events",
+      "note": "Collected by Vector. See the alert diagram."
     },
     {
       "id": "cilium",
       "zone": "nodes",
       "kind": "security",
       "label": "Cilium and Hubble",
-      "sublabel": "network policy, flows"
+      "sublabel": "network policy, flows",
+      "note": "Hubble flow records are collected by Vector. See the alert diagram."
     },
     {
       "id": "auditd",
       "zone": "nodes",
       "kind": "security",
       "label": "auditd and Laurel",
-      "sublabel": "host audit as JSON"
+      "sublabel": "host audit as JSON",
+      "note": "Collected by Vector. See the alert diagram."
     },
     {
       "id": "journal",
       "zone": "nodes",
       "kind": "service",
       "label": "systemd journal",
-      "sublabel": "sshd, sudo"
+      "sublabel": "sshd, sudo",
+      "note": "Collected by Vector. See the alert diagram."
     }
   ],
   "edges": [
@@ -338,40 +347,6 @@
       "to": "argocd",
       "kind": "control",
       "label": "manifests"
-    },
-    {
-      "from": "gitlab",
-      "to": "runner",
-      "kind": "control",
-      "label": "pipeline jobs"
-    },
-    {
-      "from": "renovate",
-      "to": "gitlab",
-      "kind": "control",
-      "label": "update MRs"
-    },
-    {
-      "from": "apiserver",
-      "to": "vector",
-      "label": "audit log"
-    },
-    {
-      "from": "tetragon",
-      "to": "vector"
-    },
-    {
-      "from": "cilium",
-      "to": "vector"
-    },
-    {
-      "from": "auditd",
-      "to": "vector"
-    },
-    {
-      "from": "demo-app",
-      "to": "vector",
-      "label": "app logs"
     },
     {
       "from": "vector",
@@ -431,18 +406,6 @@
       "kind": "secret"
     },
     {
-      "from": "eso",
-      "to": "hub-worker",
-      "kind": "secret",
-      "label": "API key"
-    },
-    {
-      "from": "apiserver",
-      "to": "kyverno",
-      "kind": "control",
-      "label": "admission review"
-    },
-    {
       "from": "trivy",
       "to": "defectdojo",
       "label": "findings"
@@ -456,10 +419,6 @@
       "from": "tunnel",
       "to": "n8n",
       "label": "webhooks"
-    },
-    {
-      "from": "journal",
-      "to": "vector"
     }
   ]
 }

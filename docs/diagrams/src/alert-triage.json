@@ -75,46 +75,25 @@
   ],
   "nodes": [
     {
-      "id": "audit",
+      "id": "src-api",
       "zone": "sources",
       "kind": "service",
-      "label": "Kubernetes API audit"
+      "label": "Kubernetes API",
+      "sublabel": "audit log"
     },
     {
-      "id": "tetragon",
+      "id": "src-kernel",
       "zone": "sources",
       "kind": "security",
-      "label": "Tetragon",
-      "sublabel": "eBPF process, file, kernel"
+      "label": "Kernel and network",
+      "sublabel": "Tetragon, Cilium Hubble"
     },
     {
-      "id": "hubble",
+      "id": "src-hosts",
       "zone": "sources",
       "kind": "security",
-      "label": "Cilium Hubble",
-      "sublabel": "flows, drops, DNS"
-    },
-    {
-      "id": "auditd",
-      "zone": "sources",
-      "kind": "security",
-      "label": "auditd and Laurel",
-      "sublabel": "host audit as JSON"
-    },
-    {
-      "id": "journal",
-      "zone": "sources",
-      "kind": "service",
-      "label": "systemd journal",
-      "sublabel": "sshd, sudo"
-    },
-    {
-      "id": "stdout",
-      "zone": "sources",
-      "kind": "service",
-      "label": "Container logs",
-      "sublabel": "apps, PostgreSQL, OpenBao",
-      "note": "Reverse proxy access logs, security events the services write themselves, the PostgreSQL log and the OpenBao audit log."
+      "label": "Hosts and workloads",
+      "sublabel": "auditd, journald, pod logs"
     },
     {
       "id": "repo",
@@ -218,27 +197,15 @@
   ],
   "edges": [
     {
-      "from": "audit",
+      "from": "src-api",
       "to": "vector"
     },
     {
-      "from": "tetragon",
+      "from": "src-kernel",
       "to": "vector"
     },
     {
-      "from": "hubble",
-      "to": "vector"
-    },
-    {
-      "from": "auditd",
-      "to": "vector"
-    },
-    {
-      "from": "journal",
-      "to": "vector"
-    },
-    {
-      "from": "stdout",
+      "from": "src-hosts",
       "to": "vector"
     },
     {
