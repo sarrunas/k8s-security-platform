@@ -66,36 +66,36 @@ content security policy can forbid inline scripts and styles without exceptions.
 
 The numbers are small.
 
-- **First real run in the cluster.** A test binary executed from `/tmp` on a worker node. Verdict `suspicious`,
+- The first real run in the cluster was a test binary executed from `/tmp` on a worker node. Verdict `suspicious`,
   confidence 0.60, escalated. 5 queries, 16 seconds, about 86,000 input and 3,200 output tokens, about one US
   cent on the small model. Correct: without knowing it was a test, a program started from a temp directory in an
   SSH session is suspicious.
-- **What the first run taught.** The model had guessed a field name from the schema description and one query
+- That run showed two gaps. The model had guessed a field name from the schema description and one query
   returned nothing. It also had no way to know which activity is routine on this platform. Both were fixed in the
   prompt: a hint on the field, and a short list of operator notes (who deploys, which jobs rewrite what, when
   nodes reboot, how tests are named).
-- **The run in the picture above.** I opened an exec into a demo pod as a detection test. The model recognised the
+- For the run in the picture above, I opened an exec into a demo pod as a detection test. The model recognised the
   test, and still returned `suspicious` at 0.60, because seconds earlier the same identity had listed the
   sealed-secrets key from a second client that it could not place on any node. 8 queries, one of them rejected by
   the bounds of the query tool, 18 seconds, about 123,000 input and 3,800 output tokens, 1.4 US cents. A person had
   to confirm it, which is the intended outcome.
-- **Tuning the threshold.** The first `benign` verdicts arrived with confidence 0.85, under the threshold of 0.9
+- The threshold has been tuned once. The first `benign` verdicts arrived with confidence 0.85, under the threshold of 0.9
   set at the start, and were left open for a person. The threshold was then lowered to 0.85. It is one number in
   the configuration, and every run it affects can be read afterwards.
-- **Tests.** 166 automated tests of the hub run in the pipeline, among them the decision rule, the redaction
+- 166 automated tests of the hub run in the pipeline, among them the decision rule, the redaction
   and the bounds of the query tool. A further 19 need a real PostgreSQL or VictoriaLogs and are skipped there. Separately, an end-to-end run with a real PostgreSQL, a real VictoriaLogs and a stand-in for the
   model API: six alerts became one run, two queries, one verdict and six closed alerts, and nothing that was
   sent contained a credential.
 
 ## What it cannot do yet
 
-- **Accuracy is not measured.** There is no evaluation set. The plan is to build one from the 199 rule fixtures:
+- Accuracy is not measured, because there is no evaluation set. The plan is to build one from the 199 rule fixtures:
   cases that must fire as true positives, benign look-alikes as the negatives.
-- **Bursts are per rule.** Three different rules firing for one cause are three runs.
-- **Cost per run is higher than it needs to be.** Input tokens dominate, and prompt caching is not used yet.
-- **The on-call channel still gets every alert directly.** Escalation through the hub replaces that route only
+- Bursts are per rule. Three different rules firing for one cause are three runs.
+- Cost per run is higher than it needs to be. Input tokens dominate, and prompt caching is not used yet.
+- The on-call channel still gets every alert directly. Escalation through the hub replaces that route only
   after the verdicts have been watched for longer.
-- **Operator notes are a prompt, not a control.** They make verdicts better. Nothing depends on the model
+- Operator notes are a prompt, not a control. They make verdicts better, but nothing depends on the model
   following them.
 
 ## Next uses of the same pattern

@@ -107,8 +107,8 @@ with three new fixture cases:
 - another identity touching the chart's rules fires.
 
 **Checking the test itself.** Two deliberately wrong versions of the exclusion were tried: one without the anchor
-in the name pattern, one that excluded the actor alone. Each made a fixture fail. A test that cannot fail proves
-nothing, so the mutation is part of the review.
+in the name pattern, one that excluded the actor alone. Each made a fixture fail, which shows the fixtures can catch a
+wrong exclusion. The mutation is part of the review.
 
 **What it changed elsewhere.** Forty alerts with one cause should be one piece of work, so the triage in the hub
 analyses a burst once ([ai-triage.md](ai-triage.md)). And the lesson is in the rule's description, so the next

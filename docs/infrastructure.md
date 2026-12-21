@@ -16,7 +16,7 @@ system.
 
 ## Who owns which resource
 
-Infrastructure as code works when every resource has one owner.
+Every resource has one owner.
 
 | Resource | Owner |
 |---|---|
