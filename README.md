@@ -145,6 +145,9 @@ Known limits:
 - Images are signed, but the signature is not yet verified at admission.
 - The application pipeline template has the findings upload job, but the import into DefectDojo is switched on for
   the platform repository only so far.
+- The accuracy of the AI triage is not measured. It has run on a small number of real alerts, and there is no
+  evaluation set yet.
+- The database of the Detection Hub has one instance and no backup yet.
 
 Next:
 
@@ -152,8 +155,3 @@ Next:
   loop).
 - Audit logs of the services around the cluster (cloud provider, Git hosting, VPN).
 - AI-prepared remediation merge requests for scanner findings.
-
-## About
-
-Built and operated by one person, in spare time, to learn by doing and to have something concrete to discuss.
-Questions and criticism are welcome through the issues of this repository.
